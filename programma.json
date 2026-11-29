@@ -1,15 +1,18 @@
 {
- "aggiornato": "2026-10-13",
- "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta.",
+ "aggiornato": "2026-11-29",
+ "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG).",
+ "date_test": [
+  "2026-12-05"
+ ],
  "programmi": [
   {
    "id": "inverno-2026-blocco-1",
-   "titolo": "Inverno 2026/27 · settimane 1–5",
-   "sottotitolo": "Da metà ottobre 2026 al 4 aprile 2027 · programma su 5 settimane, 3 allenamenti a settimana",
+   "titolo": "Inverno 2026/27 · settimane 1–8",
+   "sottotitolo": "Da metà ottobre 2026 al 4 aprile 2027 · 3 allenamenti a settimana",
    "intro": [
     "<b>Aerobico:</b> fondo, progressioni, piramidali e intervallato lungo a colpi controllati, esercizi. Remoergometro e barca.",
     "<b>Capacità muscolari:</b> corpo libero con elastici o piccoli pesi, isometria da 20\" a 1'. Circuiti, tabata, lavoro alternato al remoergometro.",
-    "<b>Test di ingresso:</b> ven 16 ott ore 18, sab 17 e dom 18 ott ore 7. Poi ogni 60 giorni. Chi ha il cardiofrequenzimetro registri la FC a fine test e dopo 3'."
+    "<b>Test di ingresso:</b> ven 16 ott ore 18, sab 17 e dom 18 ott ore 7. Poi ogni 60 giorni. Chi ha il cardiofrequenzimetro registri la FC a fine test e dopo 3'. <b>Prossimo test: sabato 5 dicembre.</b>"
    ],
    "settimane": [
     {
@@ -91,24 +94,127 @@
     },
     {
      "n": 3,
-     "dal": null,
-     "al": null,
+     "dal": "2026-11-09",
+     "al": "2026-11-15",
      "nota": "Come la 1ª settimana. Obiettivo: ridurre i tempi, anche di poco, in remoergometro e in barca, a parità di colpi. Nel corpo libero migliorare coordinazione e velocità di esecuzione.",
      "allenamenti": []
     },
     {
      "n": 4,
-     "dal": null,
-     "al": null,
+     "dal": "2026-11-16",
+     "al": "2026-11-22",
      "nota": "Come la 2ª settimana, con gli stessi obiettivi della 3ª.",
      "allenamenti": []
     },
     {
      "n": 5,
-     "dal": null,
-     "al": null,
+     "dal": "2026-11-23",
+     "al": "2026-11-29",
      "nota": "Recupero: lavoro al 50% della 1ª settimana; nel tempo ricavato, allungamento muscolare ed elasticità.",
      "allenamenti": []
+    },
+    {
+     "n": 6,
+     "dal": "2026-11-30",
+     "al": "2026-12-06",
+     "nota": null,
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Circuito + remoergometro piramidale + addominali",
+       "voci": [
+        "<b>Circuito a corpo libero</b> 5 volte × 15 ripetizioni senza recupero: 1) spinte a terra; 2) accosciate a massima discesa; 3) proni, braccia distese in avanti, sollevare insieme gambe e braccia; 4) saltelli da mezza accosciata alla massima estensione (sugli avampiedi); 5) addominali a 90°; 6) lombari a ponte",
+        "Remoergometro: 2 esercizi, 5' ciascuno, 30\" esercizio e 30\" lungo",
+        "<b>Piramidale</b> da 10 a 60 colpi e ritorno, recupero metà dei colpi del lavoro · lavoro a 22 colpi, recupero a 16:<ul><li>10 lavoro – 5 recupero</li><li>20 – 10</li><li>30 – 15</li><li>40 – 20</li><li>50 – 25</li><li>60 – 30</li><li>poi a ritroso fino a 10</li></ul>",
+        "Addominali + lombari: 4 serie senza recupero da 25 ripetizioni (addominali a 90° e lombari a ponte)"
+       ]
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Isometria + volate al remoergometro",
+       "voci": [
+        "Remoergometro 10' esercizi come nel 1° allenamento (riscaldamento)",
+        "<b>Isometria</b> × 5 circuiti, 30\" lavoro e 15\" recupero: 1) spinte a terra; 2) accosciate; 3) proni, sollevare gambe e braccia distese lateralmente; 4) affondo gamba destra; 5) affondo gamba sinistra; 6) plank; 7) ponte lombari",
+        "Posizione statica per 30\": spinte con petto a 5 cm da terra; accosciate con schiena al muro; affondi con gamba a 90°; nel 3° esercizio sollevare bene il busto (dorsali)",
+        "Remoergometro: 10 volate da 1' a 22–24 colpi con 1' di recupero",
+        "3' di recupero a 14–16 colpi",
+        "3 volte 3': 1' a 20 – 1' a 24 – 1' a 28 colpi, con 1' di recupero"
+       ]
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Sabato · Test",
+       "voci": [
+        "Test al remoergometro come quelli già svolti (3000 m a 22 colpi e 500 m) + alcuni test fisici",
+        "Registra i risultati in <b>Nuovo → Test</b>"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "dal": "2026-12-07",
+     "al": "2026-12-13",
+     "nota": null,
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro 20' a colpi crescenti + elastici",
+       "voci": [
+        "Remoergometro 10' esercizi come nel 1° allenamento (riscaldamento)",
+        "20' di seguito: 5' a 18 + 5' a 20 + 5' a 22 + 5' a 24 colpi (ultimo minuto al massimo dei colpi)",
+        "<b>Elastici, tabata</b> 20\" lavoro e 10\" recupero × 8 volte, 2 esercizi per gruppo muscolare, 2' di recupero tra gli esercizi (utile un'app timer sul telefono):<ul><li><b>Petto</b>: spinte a terra con elastico (uomini 20 kg, donne 10 kg), sdraiati con l'elastico sotto la schiena, come le spinte su panca; dalla stessa posizione, aperture di braccia</li><li><b>Gambe</b>: accosciate-stacchi con elastico doppio sotto i piedi (uomini 30 kg, donne 20 kg), braccia dritte come negli stacchi; jumping jack sugli avampiedi</li><li><b>Dorsali</b>: tirate al mento (uomini 30 kg, donne 20 kg); seduti a gambe distese, elastico doppio sotto i piedi, stesso carico: rematore</li><li><b>Addominali</b>: plank; gambe a 90° con mani al petto</li><li><b>Lombari</b>: ponte a massima estensione; proni, sollevare gambe e braccia</li></ul>",
+        "Il lavoro è statico e serve per la forza: tenere la posizione da fermi con una corretta tensione del muscolo che si sta allenando"
+       ]
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "3 × 2000 m a colpi crescenti + circuiti",
+       "voci": [
+        "Remoergometro 10' esercizi come in precedenza (riscaldamento)",
+        "3 volte 2000 m: 500 m a 20 colpi – 500 m a 22 – 500 m a 24 – 500 m a 26; ultimi 100 m al massimo dei colpi · 5' di recupero a 14–16 colpi",
+        "5 circuiti a corpo libero come nel 1° allenamento della 6ª settimana"
+       ]
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Barca 10 km",
+       "voci": [
+        "3 km esercizi",
+        "7 km continui di fondo a massima spinta di gambe e via di braccia, senza fermarsi se non per girare (si beve alla fine)"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "dal": "2026-12-14",
+     "al": "2026-12-20",
+     "nota": "Come la 6ª settimana. Le settimane delle vacanze di Natale si programmano insieme.",
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Circuito + remoergometro piramidale + addominali",
+       "voci": [
+        "<b>Circuito a corpo libero</b> 5 volte × 15 ripetizioni senza recupero: 1) spinte a terra; 2) accosciate a massima discesa; 3) proni, braccia distese in avanti, sollevare insieme gambe e braccia; 4) saltelli da mezza accosciata alla massima estensione (sugli avampiedi); 5) addominali a 90°; 6) lombari a ponte",
+        "Remoergometro: 2 esercizi, 5' ciascuno, 30\" esercizio e 30\" lungo",
+        "<b>Piramidale</b> da 10 a 60 colpi e ritorno, recupero metà dei colpi del lavoro · lavoro a 22 colpi, recupero a 16:<ul><li>10 lavoro – 5 recupero</li><li>20 – 10</li><li>30 – 15</li><li>40 – 20</li><li>50 – 25</li><li>60 – 30</li><li>poi a ritroso fino a 10</li></ul>",
+        "Addominali + lombari: 4 serie senza recupero da 25 ripetizioni (addominali a 90° e lombari a ponte)"
+       ]
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Isometria + volate al remoergometro",
+       "voci": [
+        "Remoergometro 10' esercizi come nel 1° allenamento (riscaldamento)",
+        "<b>Isometria</b> × 5 circuiti, 30\" lavoro e 15\" recupero: 1) spinte a terra; 2) accosciate; 3) proni, sollevare gambe e braccia distese lateralmente; 4) affondo gamba destra; 5) affondo gamba sinistra; 6) plank; 7) ponte lombari",
+        "Posizione statica per 30\": spinte con petto a 5 cm da terra; accosciate con schiena al muro; affondi con gamba a 90°; nel 3° esercizio sollevare bene il busto (dorsali)",
+        "Remoergometro: 10 volate da 1' a 22–24 colpi con 1' di recupero",
+        "3' di recupero a 14–16 colpi",
+        "3 volte 3': 1' a 20 – 1' a 24 – 1' a 28 colpi, con 1' di recupero"
+       ]
+      }
+     ]
     }
    ]
   }

@@ -323,7 +323,7 @@ html,body{margin:0}[hidden]{display:none!important}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.3 · 20 ottobre 2026";
+const APP_VERSION = "2.5 · 29 novembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -615,7 +615,12 @@ function chosenAthlete(id){
 /* ---------- calcoli ---------- */
 const sorted = () => sessions.slice().sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:0);
 function hrMax(){ const y = parseInt(profile.birthYear,10); if(!y) return null; const age = new Date().getFullYear() - y; return 220 - age + 10; }
-function nextDue(){ const s = sorted(); if(!s.length) return null; const d = new Date(s[s.length-1].date+"T12:00:00"); d.setDate(d.getDate()+60); return d; }
+// prossimo test: la data fissata dall'allenatore nel programma (se c'è), altrimenti ultimo test + 60 giorni
+function nextDue(){
+  const s = sorted(), last = s.length ? s[s.length-1].date : "";
+  const fixed = ((progData && progData.date_test) || []).filter(d => d > last).sort()[0];
+  if(fixed) return new Date(fixed + "T12:00:00");
+  if(!s.length) return null; const d = new Date(last+"T12:00:00"); d.setDate(d.getDate()+60); return d; }
 
 /* metriche: lower = tempo (meno è meglio) */
 const METRICS = [
@@ -754,7 +759,7 @@ function renderProf(){
     ["FC massima (220 − età + 10)", fc ? fc + " bpm" : "inserisci anno"],
     ["FC di lavoro 75%", fc ? Math.round(fc*0.75) + " bpm" : "–"],
     ["Passo test 3000 /500", lastSplit ? fmt(lastSplit) : "dopo il test"],
-    ["Passo 2×4 km (−5\")", lastSplit ? fmt(lastSplit-5) : "–"],
+    ["Passo 2000 m (−5\")", lastSplit ? fmt(lastSplit-5) : "–"],
   ];
   if(sex) rows.push(["Kettlebell accosciate / tirate", sex==="F"?"12 kg":"16 kg"], ["Manubri (trazioni a terra)", sex==="F"?"2 kg":"5 kg"]);
   const lb = getLastBackup();
@@ -836,7 +841,7 @@ function renderHeader(){
   $("lastSplit").textContent = sp ? fmt(sp) + "/500" : "–";
   const n = nextDue(), c = $("nextChip"), st = $("nextStat");
   if(!n){ $("nextLbl").textContent = "Prossimo test"; c.textContent = "ogni 60 gg"; st.classList.remove("warn"); return; }
-  const days = Math.ceil((n - new Date())/86400000);
+  const noon = new Date(); noon.setHours(12,0,0,0); const days = Math.round((n - noon)/86400000);
   $("nextLbl").textContent = days > 0 ? "Prossimo test tra" : "Test da fare";
   c.textContent = days > 0 ? days + (days===1?" giorno":" giorni") : n.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
   st.classList.toggle("warn", days <= 0);
@@ -862,7 +867,7 @@ async function loadProgram(){
     if(!r.ok) throw 0;
     progData = await r.json(); progError = false;
   }catch(e){ progError = true; }
-  progBuiltFor = null; renderProg();
+  progBuiltFor = null; renderProg(); renderHeader();
   if(!editingWoId) fillRefSelect();
 }
 function currentProgram(today){
@@ -992,7 +997,7 @@ let teamCache = null, teamLast = null, teamSel = null, teamMode = "ath", teamRef
 function exampleTeam(){
   const today = new Date(); const d = k => { const x = new Date(today); x.setDate(x.getDate()-k); return x.toISOString().slice(0,10); };
   const people = [["Marco",124,146,112,[10,8,5,3,1]],["Giulia",131,151,118,[10,8,6,3,1]],["Paolo",119,142,104,[9,8,5,2]],["Sara",136,155,121,[10,7,5,3,1]],["Luca",127,149,116,[10,8,4]],["Anna",140,153,124,[11,9]]];
-  const refs = [["1ª sett. · Allenamento 1 · Remoergometro + circuiti","Remoergometro","20' a 18/20 colpi",1200,14],["1ª sett. · Allenamento 2 · Remoergometro + corpo libero","Remoergometro","20' lungo",1200,12],["1ª sett. · Allenamento 3 · Barca 10 km","Barca","10 km",null,0],["2ª sett. · Allenamento 1 · Remoergometro + tabata + isometria","Remoergometro","2×10' 24/20 colpi",1200,6],["2ª sett. · Allenamento 2 · Circuito + 2×4 km + braccia","Remoergometro","2×4 km",1200,-5]];
+  const refs = [["1ª sett. · Allenamento 1 · Remoergometro + circuiti","Remoergometro","20' a 18/20 colpi",1200,14],["1ª sett. · Allenamento 2 · Remoergometro + corpo libero","Remoergometro","20' lungo",1200,12],["1ª sett. · Allenamento 3 · Barca 10 km","Barca","10 km",null,0],["2ª sett. · Allenamento 1 · Remoergometro + tabata + isometria","Remoergometro","2×10' 24/20 colpi",1200,6],["2ª sett. · Allenamento 2 · Circuito + 2×2000 m + braccia","Remoergometro","2×2000 m",1200,-5]];
   const workouts = [], tests = [];
   people.forEach(([n,sp,hr,rec,days],pi) => {
     tests.push({athlete:n, date:"2026-10-17", label:"Test di ingresso", t3000:sp*6, hr3000end:hr+22, hr3000rec:rec+8, t500:sp-22, pushups:30+pi*3, abs:38+pi, squats:105+pi*4, lumbar:28+pi});
