@@ -239,6 +239,22 @@ details.sec .body{padding:0 12px 12px}
 details.sec .hint{font-size:12px;color:var(--muted);margin:0 0 8px}
 details.day>summary{align-items:center}
 
+
+/* pulsante musica nell'intestazione + foglio di scelta */
+.hero-t{flex:1;min-width:0}
+.music-btn{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);background:var(--gold);color:#1A1442;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.music-btn svg{width:22px;height:22px;fill:currentColor;margin-left:3px}
+.music-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,7,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .pane{background:var(--surface);color:var(--ink);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--gold)}
+.sheet h3{font:600 20px var(--display);text-transform:uppercase;margin:0 0 2px;color:var(--accent)}
+.sheet p{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.sheet .opts{display:flex;flex-direction:column;gap:8px}
+.sheet .opts .btn{display:flex;justify-content:space-between;align-items:center;text-decoration:none;box-sizing:border-box}
+.sheet .opts .btn small{font-weight:500;opacity:.8}
+.sheet label.chk{flex-direction:row;align-items:center;gap:8px;margin:12px 0 8px;font-size:14px}
+.sheet label.chk input{width:auto}
 </style>
 </head>
 <body>
@@ -252,6 +268,7 @@ details.day>summary{align-items:center}
         <h1>Master Ichnusa</h1>
         <div class="sub" id="who">Programma invernale 2026/27</div>
       </div>
+      <button type="button" class="music-btn" id="musicBtn" aria-label="Musica per l'allenamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></button>
     </div>
     <div class="stats">
       <div class="stat" id="nextStat"><small id="nextLbl">Prossimo test</small><b id="nextChip">ogni 60 gg</b></div>
@@ -350,7 +367,22 @@ details.day>summary{align-items:center}
   <!-- PROGRAMMA -->
   <section class="view" id="v-prog" hidden></section>
 
+  <div class="sheet" id="musicSheet" hidden role="dialog" aria-modal="true" aria-labelledby="musicTitle">
+    <div class="pane">
+      <h3 id="musicTitle">Master Soundtrack</h3>
+      <p>Con quale app vuoi ascoltarla? La musica continua anche quando torni qui o blocchi lo schermo.</p>
+      <div class="opts" id="musicOpts"></div>
+      <label class="chk"><input type="checkbox" id="musicRemember" checked> Ricorda la scelta: la prossima volta si apre subito</label>
+      <button type="button" class="btn ghost" id="musicCancel">Annulla</button>
+    </div>
+  </div>
+
   <section class="view" id="v-prof" hidden>
+    <div class="card" id="musicCard">
+      <h2>Musica</h2>
+      <p class="hint" id="musicPrefTxt"></p>
+      <button type="button" class="btn small ghost" id="musicReset">Cambia app musicale</button>
+    </div>
     <div class="card">
       <h2>Atleta</h2>
       <p class="hint">Serve per calcolare la frequenza di lavoro del programma.</p>
@@ -399,7 +431,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.6.1 · 6 dicembre 2026";
+const APP_VERSION = "2.7.2 · 6 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -458,6 +490,44 @@ const openK = new Set(), closedK = new Set();
 document.addEventListener("toggle", e => { const d = e.target; if(!(d instanceof HTMLDetailsElement) || !d.dataset.k) return;
   if(d.open){ openK.add(d.dataset.k); closedK.delete(d.dataset.k); } else { openK.delete(d.dataset.k); closedK.add(d.dataset.k); } }, true);
 const isOpen = (k, def) => openK.has(k) || (def && !closedK.has(k)) ? " open" : "";
+
+
+/* ---------- musica: il pulsante ▶ in alto apre il brano nell'app musicale del telefono ----------
+   Un'app web non può sapere quali app sono installate: la prima volta si sceglie, poi l'app lo ricorda. */
+const MUSIC_DEF = { titolo:"Master Soundtrack",
+  apple:"https://music.apple.com/it/album/207443884",
+  spotify:"https://open.spotify.com/playlist/1Cj75KpQKzeOpvP8FDnxoX",
+  youtube:"https://www.youtube.com/results?search_query=Rocky+IV+Original+Motion+Picture+Soundtrack+full+album" };
+const MUSIC_NAMES = { apple:"Apple Music", spotify:"Spotify", youtube:"YouTube" };
+const isIOSdev = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function musicCfg(){ return Object.assign({}, MUSIC_DEF, (progData && progData.musica) || {}); }
+function musicUrl(app){
+  const c = musicCfg(), u = c[app];
+  if(app === "apple" && isIOSdev) return u.replace(/^https:\/\//, "music://");          // apre direttamente l'app Musica
+  const sp = app === "spotify" && u.match(/open\.spotify\.com\/(track|album|playlist)\/([A-Za-z0-9]+)/);
+  if(sp) return `spotify:${sp[1]}:${sp[2]}`;   // link diretto: apre l'app Spotify su brano, album o playlist
+  if(app === "spotify") return "spotify:search:" + decodeURIComponent(u.split("/search/")[1] || "Rocky IV Original Motion Picture Soundtrack");
+  return u;
+}
+function musicPref(){ try{ return localStorage.getItem(LS+".music") || ""; }catch(e){ return ""; } }
+function openMusic(app){ const a = document.createElement("a"); a.href = musicUrl(app); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
+function showMusicSheet(){
+  const order = isIOSdev ? ["apple","spotify","youtube"] : ["spotify","youtube","apple"];
+  $("musicTitle").textContent = musicCfg().titolo;
+  $("musicOpts").innerHTML = order.map((k,i) => `<button type="button" class="btn${i?" ghost":""}" data-music="${k}">${MUSIC_NAMES[k]}<small>${k==="youtube"?"gratis, con pubblicità":k==="spotify"?"anche con l'account gratuito":"con abbonamento"}</small></button>`).join("");
+  $("musicSheet").hidden = false;
+}
+$("musicBtn").addEventListener("click", () => { const p = musicPref(); if(p && MUSIC_NAMES[p]) openMusic(p); else showMusicSheet(); });
+$("musicOpts").addEventListener("click", e => { const b = e.target.closest("[data-music]"); if(!b) return;
+  const k = b.dataset.music; if($("musicRemember").checked){ try{ localStorage.setItem(LS+".music", k); }catch(err){} }
+  $("musicSheet").hidden = true; renderMusicPref(); openMusic(k); });
+$("musicCancel").addEventListener("click", () => { $("musicSheet").hidden = true; });
+$("musicSheet").addEventListener("click", e => { if(e.target.id === "musicSheet") $("musicSheet").hidden = true; });
+function renderMusicPref(){ const p = musicPref();
+  $("musicPrefTxt").textContent = p ? `Il pulsante ▶ in alto apre ${musicCfg().titolo} con ${MUSIC_NAMES[p]}.` : `Il pulsante ▶ in alto apre ${musicCfg().titolo}: alla prima volta scegli l'app musicale.`;
+  $("musicReset").hidden = !p; }
+$("musicReset").addEventListener("click", () => { try{ localStorage.removeItem(LS+".music"); }catch(e){} renderMusicPref(); showMusicSheet(); });
+setTimeout(renderMusicPref, 0);
 
 /* ---------- tab ---------- */
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.v)));
@@ -1003,7 +1073,7 @@ async function loadProgram(){
     if(!r.ok) throw 0;
     progData = await r.json(); progError = false;
   }catch(e){ progError = true; }
-  progBuiltFor = null; renderProg(); renderHeader();
+  progBuiltFor = null; renderProg(); renderHeader(); renderMusicPref();
   if(!editingWoId){ fillRefSelect(); if(!$("wRef").value && !$("wTime").value && !$("wDist").value){ const sg = suggestRef(); if(sg){ $("wRef").value = sg.v; $("wType").value = sg.tipo; } } syncLabelField(); }
 }
 function currentProgram(today){

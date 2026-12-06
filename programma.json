@@ -1,10 +1,16 @@
 {
  "aggiornato": "2026-12-06",
- "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG); servono a raggruppare i test e a mostrare il prossimo. tipo: Remoergometro, Barca, Corpo libero o Altro.",
+ "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG); servono a raggruppare i test e a mostrare il prossimo. tipo: Remoergometro, Barca, Corpo libero o Altro. musica: brano del pulsante ▶ (titolo e link per Apple Music, Spotify, YouTube; per Spotify si può mettere il link diretto del brano).",
  "date_test": [
   "2026-10-17",
   "2026-12-05"
  ],
+ "musica": {
+  "titolo": "Master Soundtrack",
+  "apple": "https://music.apple.com/it/album/207443884",
+  "spotify": "https://open.spotify.com/playlist/1Cj75KpQKzeOpvP8FDnxoX",
+  "youtube": "https://www.youtube.com/results?search_query=Rocky+IV+Original+Motion+Picture+Soundtrack+full+album"
+ },
  "programmi": [
   {
    "id": "inverno-2026-blocco-1",
