@@ -155,6 +155,87 @@ details.day summary small{display:block;color:var(--muted);font-weight:500;font-
 .confirm{background:var(--soft);border-radius:10px;padding:10px;margin-top:10px;display:flex;flex-direction:column;gap:8px;font-size:14px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 html,body{margin:0}[hidden]{display:none!important}
+/* ===== v2.6 · alto contrasto e layout compatto ===== */
+:root{
+  --bg:#DCD8EA; --ink:#120D33; --muted:#3F3A63; --line:#A29BC4; --soft:#E6E2F3;
+  --field:#FFFFFF; --field-line:#6E6797; --seg:#C9C3E0; --shadow:0 2px 0 rgba(18,13,51,.10);
+  --chev-bg:#2A1A69; --chev-ink:#EEE341; --chev-open-ink:#2A1A69; --warn-bg:#FFF6B8; --warn-line:#CDBF2A;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0920; --surface:#1B1740; --ink:#F3F1FF; --muted:#C3BDE3; --line:#4A4380; --soft:#262056;
+  --field:#100D2A; --field-line:#7D75B8; --seg:#2A2459; --shadow:0 2px 0 rgba(0,0,0,.45);
+  --chev-bg:#3A3373; --chev-ink:#EEE341; --chev-open-ink:#1A1442; --warn-bg:#3A3410; --warn-line:#8F8420}}
+:root[data-theme="dark"]{
+  --bg:#0B0920; --surface:#1B1740; --ink:#F3F1FF; --muted:#C3BDE3; --line:#4A4380; --soft:#262056;
+  --field:#100D2A; --field-line:#7D75B8; --seg:#2A2459; --shadow:0 2px 0 rgba(0,0,0,.45);
+  --chev-bg:#3A3373; --chev-ink:#EEE341; --chev-open-ink:#1A1442; --warn-bg:#3A3410; --warn-line:#8F8420}
+.wrap{padding-inline:12px}
+.hero{margin-inline:-12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px;margin-bottom:10px}
+.badge{width:48px;height:48px}
+.hero h1{font-size:24px}
+.club{font-size:10px}
+.hero .sub{font-size:12px;margin-top:2px}
+.stats{margin-top:10px;gap:8px}
+.stat{padding:5px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:6px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.35)}
+.stat small{font-size:10px}
+.stat b{font-size:16px}
+section.view{gap:8px}
+.card,.wk{border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.card{padding:10px 12px;border-radius:12px}
+.card h2{font-size:18px;padding-bottom:5px;margin-bottom:6px;border-bottom:2px solid var(--gold);color:var(--accent)}
+.card .hint{font-size:12px;margin-bottom:8px;color:var(--muted)}
+label{color:var(--ink);font-weight:600}
+input,select,textarea{background:var(--field);border:1.5px solid var(--field-line);color:var(--ink);padding:8px 10px;font-size:16px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:0;border-color:var(--accent)}
+.grid{gap:8px}
+.metrics{gap:4px 12px}
+.m{border-top:1.5px solid var(--line)}
+.m b{font-size:16px}
+.m small,.mini small{color:var(--muted);font-weight:600}
+.mini div{background:var(--soft);border:1px solid var(--line)}
+.btn{box-shadow:0 3px 0 rgba(11,7,38,.55);font-weight:700}
+.btn.ghost{background:var(--surface);color:var(--accent);border:2px solid var(--accent);box-shadow:none}
+.btn.ghost.del{color:var(--bad);border-color:var(--bad)}
+.btn.small{font-weight:700}
+.seg{background:var(--seg)}
+.seg button{color:var(--ink);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+nav.tabs{border-top:2px solid var(--accent);box-shadow:0 -4px 12px rgba(18,13,51,.12)}
+nav.tabs button{color:var(--muted)}
+nav.tabs button[aria-selected="true"]{color:var(--ink)}
+nav.tabs button[aria-selected="true"] svg{background:var(--gold);color:#1A1442;border-radius:999px;padding:2px 14px;width:52px;box-sizing:border-box;stroke-width:2.2}
+.banner{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--ink)}
+.banner .x{float:right;margin:-4px -4px 4px 8px;appearance:none;border:0;background:transparent;color:var(--ink);font:700 20px/1 var(--body);padding:4px 8px;cursor:pointer}
+.tag{background:var(--accent);color:var(--accent-ink)}
+.warnbox{background:var(--warn-bg);border:1.5px solid var(--warn-line);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.warnbox b{display:block;margin-bottom:2px}
+/* voci espandibili: pulsante tondo a destra, blu chiuso / giallo aperto */
+details.fold,details.sec{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+details.fold>summary,details.sec>summary,details.day>summary{list-style:none;cursor:pointer;position:relative;padding-right:52px!important;min-height:44px;box-sizing:border-box}
+details.fold>summary::-webkit-details-marker,details.sec>summary::-webkit-details-marker{display:none}
+details.fold>summary::after,details.sec>summary::after,details.day>summary::after{content:"";position:absolute;right:10px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:var(--chev-bg);font:0/0 a}
+details.fold>summary::before,details.sec>summary::before,details.day>summary::before{content:"";position:absolute;right:21px;top:50%;width:7px;height:7px;margin-top:-7px;border:solid var(--chev-ink);border-width:0 3px 3px 0;transform:rotate(45deg);z-index:1}
+details.fold[open]>summary::after,details.sec[open]>summary::after,details.day[open]>summary::after{content:"";background:var(--gold)}
+details.fold[open]>summary::before,details.sec[open]>summary::before,details.day[open]>summary::before{border-color:var(--chev-open-ink);transform:rotate(-135deg);margin-top:-2px}
+details.fold>summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:9px 10px 9px 12px}
+details.fold>summary .t{font:600 17px/1.15 var(--display);text-transform:uppercase;color:var(--ink);min-width:0}
+details.fold>summary .t small{display:block;font:500 12px var(--body);text-transform:none;color:var(--muted);margin-top:2px}
+details.fold>summary .v{font:700 16px var(--mono);font-variant-numeric:tabular-nums;color:var(--accent);text-align:right;white-space:nowrap}
+details.fold>summary .v small{display:block;font:600 10px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+details.fold>summary .v i{display:block;font:600 11px var(--mono);font-style:normal}
+details.fold[open]>summary{border-bottom:1.5px solid var(--line)}
+details.fold .body{padding:8px 12px 12px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts .btn{flex:1}
+.flist{display:flex;flex-direction:column;gap:6px}
+.st-old{color:var(--bad)!important;font-weight:600!important}
+details.sec>summary{display:flex;align-items:center;padding:10px 12px;font:600 18px var(--display);text-transform:uppercase;color:var(--accent)}
+details.sec>summary small{font:500 12px var(--body);text-transform:none;color:var(--muted);display:block}
+details.sec .body{padding:0 12px 12px}
+details.sec .hint{font-size:12px;color:var(--muted);margin:0 0 8px}
+details.day>summary{align-items:center}
+
 </style>
 </head>
 <body>
@@ -182,49 +263,41 @@ html,body{margin:0}[hidden]{display:none!important}
     <form id="f" class="view" autocomplete="off" novalidate>
       <div class="card">
         <h2 id="formTitle">Nuova sessione</h2>
-        <p class="hint">Test di ingresso 16–18 ottobre 2026, poi ogni 60 giorni.</p>
+        <p class="hint" id="testHint">Il test si identifica con la data.</p>
         <div class="grid">
           <label class="full">Atleta<select id="tAth" class="athSel"></select></label>
           <label class="full" hidden id="tAthNewL">Nome atleta<input id="tAthNew" placeholder="Nome e cognome"></label>
           <label>Data<input type="date" id="date" required></label>
-          <label>Sessione<select id="label">
-            <option>Test di ingresso</option><option>Test 2</option><option>Test 3</option><option>Test 4</option><option>Altro</option>
-          </select></label>
+          <input type="hidden" id="label" value="Test">
         </div>
       </div>
 
-      <div class="card">
-        <h2>3000 m · 22 colpi</h2>
-        <p class="hint">Remoergometro, capacità aerobica. Digita solo le cifre: i due punti e il decimo li aggiunge l'app.</p>
+      <details class="sec" id="sec3000" open><summary><span>3000 m · 22 colpi<small>Tempo, FC fine e dopo 3'</small></span></summary><div class="body"><p class="hint">Remoergometro, capacità aerobica. Digita solo le cifre: i due punti e il decimo li aggiunge l'app.</p>
         <div class="grid">
           <label class="full">Tempo<input class="num" id="t3000" inputmode="numeric" placeholder="es. 11425 → 11:42.5" autocomplete="off"></label>
           <label>FC fine test<input class="num" id="hr3000end" inputmode="numeric" placeholder="bpm"></label>
           <label>FC dopo 3'<input class="num" id="hr3000rec" inputmode="numeric" placeholder="bpm"></label>
         </div>
         <div class="lcd"><span>Passo medio /500 m</span><b id="split3000">–:––.–</b></div>
-      </div>
+      </div></details>
 
-      <div class="card">
-        <h2>500 m massimale</h2>
-        <p class="hint">Velocità massimale. Digita solo le cifre, come per il 3000.</p>
+      <details class="sec" id="sec500"><summary><span>500 m massimale<small>Tempo, FC fine e dopo 3'</small></span></summary><div class="body"><p class="hint">Velocità massimale. Digita solo le cifre, come per il 3000.</p>
         <div class="grid">
           <label class="full">Tempo<input class="num" id="t500" inputmode="numeric" placeholder="es. 1382 → 1:38.2" autocomplete="off"></label>
           <label>FC fine test<input class="num" id="hr500end" inputmode="numeric" placeholder="bpm"></label>
           <label>FC dopo 3'<input class="num" id="hr500rec" inputmode="numeric" placeholder="bpm"></label>
         </div>
-      </div>
+      </div></details>
 
-      <div class="card">
-        <h2>Corpo libero</h2>
-        <p class="hint">Numero massimo di ripetizioni</p>
+      <details class="sec" id="secBody"><summary><span>Corpo libero<small>Spinte, addominali, accosciate, lombari</small></span></summary><div class="body"><p class="hint">Numero massimo di ripetizioni</p>
         <div class="grid">
           <label>Spinte a terra<input class="num" id="pushups" inputmode="numeric"></label>
           <label>Addominali 90° piedi su panca<input class="num" id="abs" inputmode="numeric"></label>
           <label>Accosciate in 5'<input class="num" id="squats" inputmode="numeric"></label>
           <label>Lombari mani e piedi<input class="num" id="lumbar" inputmode="numeric"></label>
-          <label class="full">Note<textarea id="note" placeholder="Condizioni, sensazioni, attrezzo usato"></textarea></label>
         </div>
-      </div>
+      </div></details>
+      <div class="card"><label>Note<textarea id="note" placeholder="Condizioni, sensazioni, attrezzo usato"></textarea></label></div>
 
       <button class="btn" type="submit" id="saveBtn">Salva sessione</button>
       <button class="btn ghost" type="button" id="cancelEdit" hidden>Annulla modifica</button>
@@ -323,7 +396,7 @@ html,body{margin:0}[hidden]{display:none!important}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.5 · 29 novembre 2026";
+const APP_VERSION = "2.6 · 6 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -362,7 +435,12 @@ async function saveProfile(p){
   if(renamed){ sessions.concat(workouts).forEach(r => { delete r.sentAt; }); }   // con il nuovo nome si reinviano le proprie righe
   if(!lsSave()) throw {code:"storage"}; renderAll(); syncAll();
 }
-function setBanner(text){ const b=$("storeBanner"); b.textContent=text||""; b.hidden=!text; }
+function setBanner(text){
+  const b=$("storeBanner"); let off=false; try{ off = localStorage.getItem(LS+".nobanner")==="1"; }catch(e){}
+  if(!text || off){ b.hidden=true; return; }
+  b.innerHTML = `<button type="button" class="x" aria-label="Chiudi">×</button>` + esc(text); b.hidden=false;
+  b.querySelector(".x").onclick = () => { b.hidden=true; try{ localStorage.setItem(LS+".nobanner","1"); }catch(e){} };
+}
 async function connect(){
   lsLoad(); dedupeTests(); renderAll();
   try{ if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
@@ -371,6 +449,12 @@ async function connect(){
   if(!standalone && isIOS) setBanner("Per installarla: tocca Condividi e poi \u201cAggiungi alla schermata Home\u201d. Così i dati restano salvati sul telefono.");
   else if(!standalone) setBanner("Per installarla: dal menu del browser scegli \u201cInstalla app\u201d o \u201cAggiungi a schermata Home\u201d.");
 }
+
+/* ---------- voci espandibili: ricorda quali sono aperte ---------- */
+const openK = new Set(), closedK = new Set();
+document.addEventListener("toggle", e => { const d = e.target; if(!(d instanceof HTMLDetailsElement) || !d.dataset.k) return;
+  if(d.open){ openK.add(d.dataset.k); closedK.delete(d.dataset.k); } else { openK.delete(d.dataset.k); closedK.add(d.dataset.k); } }, true);
+const isOpen = (k, def) => openK.has(k) || (def && !closedK.has(k)) ? " open" : "";
 
 /* ---------- tab ---------- */
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.v)));
@@ -445,20 +529,53 @@ function dedupeTests(){
 function resetForm(){
   $("f").reset(); editingId = null;
   $("date").value = new Date().toISOString().slice(0,10);
-  setDefaultLabel(sessions.length);
+  setDefaultLabel(); clearWarn("f");
+  $("sec500").open = false; $("secBody").open = false; $("sec3000").open = true;
   $("formTitle").textContent = "Nuova sessione"; $("saveBtn").textContent = "Salva sessione"; $("cancelEdit").hidden = true;
   fillAthSel("tAth","");
   updateLive();
 }
-function setDefaultLabel(n){ $("label").value = n >= 4 ? "Altro" : n ? "Test " + (n+1) : "Test di ingresso"; }
-// test inserito per un compagno: il nome della sessione segue i suoi test, non i miei
-$("tAth").addEventListener("change", e => {
-  if(editingId) return; const v = e.target.value;
-  if(!v){ setDefaultLabel(sessions.length); return; }
-  if(v === "__new"){ setDefaultLabel(0); return; }
-  const days = new Set(teamAll().tests.filter(t => nameKey(t.athlete) === nameKey(v) && t.date !== $("date").value).map(t => t.date));
-  setDefaultLabel(days.size);
-});
+// i test non hanno più un nome: si riconoscono dalla data ("Test · 5 dic 2026")
+function setDefaultLabel(){ $("label").value = "Test"; }
+const testName = t => "Test · " + fmtDate(t.date);
+const shortDate = d => { const [y,m,g] = (d||"").split("-"); return g ? `${g}/${m}/${y.slice(2)}` : ""; };
+/* ---------- controllo valori insoliti: avviso e conferma con un secondo tocco ---------- */
+const warnSig = {};
+function clearWarn(form){ warnSig[form] = null; const b = document.querySelector("#" + form + " .warnbox"); if(b) b.remove(); }
+function checkWarn(form, list){
+  if(!list.length){ clearWarn(form); return false; }
+  const sig = list.join("|");
+  if(warnSig[form] === sig){ clearWarn(form); return false; }   // secondo tocco: si salva
+  warnSig[form] = sig;
+  let b = document.querySelector("#" + form + " .warnbox");
+  if(!b){ b = document.createElement("div"); b.className = "warnbox"; const btn = document.querySelector("#" + form + " button[type=submit]"); btn.insertAdjacentElement("beforebegin", b); }
+  b.innerHTML = `<b>Controlla prima di salvare</b>${list.map(x => "• " + esc(x)).join("<br>")}<br><small>Se è tutto giusto, tocca di nuovo Salva.</small>`;
+  b.scrollIntoView({block:"center", behavior:"smooth"});
+  return true;
+}
+function hrWarn(out, end, rec, what){
+  if(end != null && (end < 60 || end > 215)) out.push(`FC fine ${what} ${end}: valore insolito`);
+  if(rec != null && (rec < 40 || rec > 200)) out.push(`FC dopo 3' ${what} ${rec}: valore insolito`);
+}
+function testWarnings(r){
+  const out = [];
+  if(r.t3000 && (r.t3000 < 540 || r.t3000 > 1260)) out.push(`3000 m in ${fmt(r.t3000)}: è fuori dal normale (9:00–21:00)`);
+  if(r.t500 && (r.t500 < 75 || r.t500 > 200)) out.push(`500 m in ${fmt(r.t500)}: è fuori dal normale (1:15–3:20)`);
+  hrWarn(out, r.hr3000end, r.hr3000rec, "3000"); hrWarn(out, r.hr500end, r.hr500rec, "500");
+  if(r.hr3000end != null && r.hr3000rec != null && r.hr3000rec > r.hr3000end) out.push("FC dopo 3' del 3000 più alta di quella a fine prova");
+  return out;
+}
+function woWarnings(r){
+  const out = [];
+  if(r.dist != null && r.dist < 100 && r.time && r.time > 120) out.push(`Distanza ${r.dist} m in ${fmt(r.time)}: forse intendevi ${r.dist} km (${(r.dist*1000).toLocaleString("it-IT")} m)?`);
+  const sp = woSplit(r);
+  if(sp && r.type === "Remoergometro" && (sp < 85 || sp > 240)) out.push(`Passo ${fmt(sp)}/500 al remoergometro: insolito, controlla tempo e distanza`);
+  if(sp && r.type === "Barca" && (sp < 85 || sp > 420)) out.push(`Passo ${fmt(sp)}/500 in barca: insolito, controlla tempo e distanza`);
+  if(r.time && r.time > 4*3600) out.push(`Tempo ${fmt(r.time)}: più di 4 ore`);
+  if(r.spm != null && (r.spm < 10 || r.spm > 50)) out.push(`Colpi medi ${r.spm}: valore insolito`);
+  hrWarn(out, r.hrEnd, r.hrRec, "lavoro");
+  return out;
+}
 function updateLive(){ const t = parseTime($("t3000").value); $("split3000").textContent = t ? fmt(t/6) : "–:––.–"; }
 function fmtDigits(d){
   d = d.replace(/\D/g,"").replace(/^0+/,"").slice(0,6);
@@ -477,15 +594,16 @@ $("f").addEventListener("submit", async e => {
   if($("t3000").value.trim() && !t3000){ toast("Tempo 3000 m non valido: controlla i secondi (massimo 59)"); return; }
   if($("t500").value.trim() && !t500){ toast("Tempo 500 m non valido: controlla i secondi (massimo 59)"); return; }
   if(!$("date").value){ toast("Inserisci la data"); return; }
-  const rec = { kind:"test", id: editingId || ("s" + Date.now()), date: $("date").value, label: $("label").value,
+  const rec = { kind:"test", id: editingId || ("s" + Date.now()), date: $("date").value, label: "Test " + shortDate($("date").value),
     t3000, t500, note: $("note").value.trim(), updatedAt: new Date().toISOString() };
   FIELDS.forEach(k => rec[k] = intOrNull($(k).value));
   const has = rec.t3000 || rec.t500 || FIELDS.some(k => rec[k] != null);
   if(!has){ toast("Inserisci almeno un risultato"); return; }
   const ath = chosenAthlete("tAth");
   if(ath === null){ toast("Scrivi il nome dell'atleta"); return; }
+  if(checkWarn("f", testWarnings(rec))) return;
   let merged = false;
-  if(!editingId){ const tw = findTwin(rec, ath); if(tw){ const m = mergeRec(tw.rec, rec, T_KEYS); if(ath){ m.athlete = ath; m.by = myName(); } Object.keys(rec).forEach(k => delete rec[k]); Object.assign(rec, m); merged = true; } }
+  if(!editingId){ const tw = findTwin(rec, ath); if(tw){ const m = mergeRec(tw.rec, rec, T_KEYS); m.label = rec.label; if(ath){ m.athlete = ath; m.by = myName(); } Object.keys(rec).forEach(k => delete rec[k]); Object.assign(rec, m); merged = true; } }
   if(ath){ rec.athlete = ath; rec.by = myName(); const i = others.findIndex(x => x.id === rec.id); if(i >= 0) others[i] = rec; else others.push(rec); if(!lsSave()){ toast("Memoria del browser non disponibile"); return; } toast((merged ? "Dati aggiunti al test del " + fmtDate(rec.date) + " di " : "Test salvato per ") + ath); resetForm(); renderAll(); syncAll(); return; }
   $("saveBtn").disabled = true;
   try{ await saveSession(rec); toast(merged ? "Dati aggiunti al test del " + fmtDate(rec.date) : editingId ? "Sessione aggiornata" : "Sessione salvata"); resetForm(); showView("hist"); }
@@ -496,7 +614,8 @@ $("f").addEventListener("submit", async e => {
 function editSession(id){
   const s = sessions.find(x=>x.id===id); if(!s) return;
   editingId = id;
-  $("date").value = s.date; $("label").value = s.label;
+  $("date").value = s.date; setDefaultLabel(); clearWarn("f");
+  $("sec500").open = !!(s.t500 || s.hr500end != null || s.hr500rec != null); $("secBody").open = ["pushups","abs","squats","lumbar"].some(k => s[k] != null);
   $("t3000").value = s.t3000 ? fmt(s.t3000) : ""; $("t500").value = s.t500 ? fmt(s.t500) : "";
   FIELDS.forEach(k => $(k).value = s[k] ?? ""); $("note").value = s.note || "";
   $("formTitle").textContent = "Modifica sessione"; $("saveBtn").textContent = "Salva modifiche"; $("cancelEdit").hidden = false;
@@ -518,11 +637,11 @@ function updateWoLive(){
   $("wSplit").textContent = (t && d) ? fmt(t/d*500) : "–:––.–";
 }
 $("wDist").addEventListener("input", updateWoLive);
-function guessType(sub){ sub = (sub||"").toLowerCase(); return sub.includes("barca") ? "Barca" : sub.includes("remoergometro") ? "Remoergometro" : sub.includes("corpo libero") ? "Corpo libero" : "Altro"; }
+function guessType(sub){ sub = (sub||"").toLowerCase(); return sub.includes("barca") ? "Barca" : /remoergometro|erg|piramidal|2000|volate|tabata/.test(sub) ? "Remoergometro" : sub.includes("corpo libero") ? "Corpo libero" : "Altro"; }
 function progOptions(){
   const ps = (progData && progData.programmi) || []; const out = [];
   ps.forEach(p => p.settimane.forEach(w => (w.allenamenti||[]).forEach((a,i) => out.push({
-    v: `${p.id}|${w.n}|${i}`, label: `${w.n}ª sett. · ${a.titolo} · ${a.sottotitolo||""}`, sub: a.sottotitolo||"", prog: p.titolo, dal: w.dal, al: w.al }))));
+    v: `${p.id}|${w.n}|${i}`, label: `${w.n}ª sett. · ${a.titolo} · ${a.sottotitolo||""}`, sub: a.sottotitolo||"", tipo: a.tipo || guessType((a.sottotitolo||"") + " " + (a.voci||[]).join(" ")), prog: p.titolo, dal: w.dal, al: w.al }))));
   return out;
 }
 function fillRefSelect(keep){
@@ -536,12 +655,20 @@ function fillRefSelect(keep){
 }
 $("wRef").addEventListener("change", e => {
   const o = progOptions().find(x => x.v === e.target.value);
-  if(o) $("wType").value = guessType(o.sub);
+  if(o) $("wType").value = o.tipo;
 });
+// allenamento proposto: il primo della settimana in corso non ancora registrato da me
+function suggestRef(){
+  const today = new Date().toISOString().slice(0,10);
+  const cur = progOptions().filter(o => o.dal && today >= o.dal && today <= o.al);
+  const done = new Set(workouts.map(w => w.ref).concat(workouts.map(w => w.refLabel)));
+  return cur.find(o => !done.has(o.v) && !done.has(o.label)) || null;
+}
 function resetWoForm(){
   $("fw").reset(); editingWoId = null;
   $("wDate").value = new Date().toISOString().slice(0,10);
-  fillRefSelect("");
+  const sg = suggestRef(); fillRefSelect(sg ? sg.v : ""); if(sg) $("wType").value = sg.tipo;
+  clearWarn("fw");
   $("woTitle").textContent = "Nuovo allenamento"; $("wSave").textContent = "Salva allenamento"; $("wCancel").hidden = true;
   fillAthSel("wAth","");
   updateWoLive();
@@ -562,6 +689,7 @@ $("fw").addEventListener("submit", async e => {
   if(rec.hrEnd != null && rec.hrRec != null && rec.hrRec > rec.hrEnd){ toast("La FC dopo 3' è più alta di quella a fine lavoro: controlla i valori"); return; }
   const ath = chosenAthlete("wAth");
   if(ath === null){ toast("Scrivi il nome dell'atleta"); return; }
+  if(checkWarn("fw", woWarnings(rec))) return;
   let merged = false;
   if(!editingWoId){ const tw = findTwin(rec, ath); if(tw){ const m = mergeRec(tw.rec, rec, W_KEYS); if(ath){ m.athlete = ath; m.by = myName(); } Object.keys(rec).forEach(k => delete rec[k]); Object.assign(rec, m); merged = true; } }
   if(ath && !editingWoId){ rec.athlete = ath; rec.by = myName(); const i = others.findIndex(x => x.id === rec.id); if(i >= 0) others[i] = rec; else others.push(rec); if(!lsSave()){ toast("Memoria del browser non disponibile"); return; } toast((merged ? "Dati aggiunti all'allenamento di " : "Allenamento salvato per ") + ath); resetWoForm(); renderAll(); syncAll(); return; }
@@ -582,7 +710,7 @@ function editWorkout(id){
 }
 function logFromProgram(ref){
   resetWoForm(); fillRefSelect(ref);
-  const o = progOptions().find(x => x.v === ref); if(o) $("wType").value = guessType(o.sub);
+  const o = progOptions().find(x => x.v === ref); if(o) $("wType").value = o.tipo;
   setNewMode("wo"); showView("test");
 }
 const sortedWo = () => workouts.slice().sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:(a.updatedAt<b.updatedAt?-1:1));
@@ -620,7 +748,7 @@ function nextDue(){
   const s = sorted(), last = s.length ? s[s.length-1].date : "";
   const fixed = ((progData && progData.date_test) || []).filter(d => d > last).sort()[0];
   if(fixed) return new Date(fixed + "T12:00:00");
-  if(!s.length) return null; const d = new Date(last+"T12:00:00"); d.setDate(d.getDate()+60); return d; }
+  return null; }   // nessuna data fissata dall'allenatore: "da fissare"
 
 /* metriche: lower = tempo (meno è meglio) */
 const METRICS = [
@@ -653,13 +781,12 @@ function renderHist(){
   if(histMode === "trend"){ v.innerHTML = seg + trendHTML(); return; }
   const s = sorted().reverse();
   if(!s.length){ v.innerHTML = seg + `<div class="card empty"><b>Nessuna sessione</b>Le sessioni di test compariranno qui, la più recente in alto. Aggiungi la prima dalla scheda Nuovo.</div>`; return; }
-  v.innerHTML = seg + share + remind + s.map((x,i) => {
+  v.innerHTML = seg + share + remind + `<div class="flist">` + s.map((x,i) => {
     const prev = s[i+1];
     const cell = (m, val) => `<div class="m"><small>${m.n}</small><b>${val==null?"–":(m.time?fmt(val):val)}</b>${prev?delta(val, m.get(prev), m):""}</div>`;
     const confirm = pendingDelete===x.id ? `<div class="confirm">Eliminare definitivamente questa sessione?<div class="row"><button class="btn small danger" data-act="del-yes" data-id="${x.id}">Elimina</button><button class="btn small ghost" data-act="del-no">Annulla</button></div></div>` : "";
-    return `<article class="card">
-      <div class="sess-head"><div><h3>${esc(x.label)}</h3><div class="d">${fmtDate(x.date)}</div></div>
-        <div class="row"><button class="btn small ghost" data-act="edit" data-id="${x.id}">Modifica</button><button class="btn small ghost" data-act="del" data-id="${x.id}">Elimina</button></div></div>
+    const sp3 = split3000(x), spPrev = prev ? split3000(prev) : null;
+    return `<details class="fold" data-k="h${x.id}"${isOpen("h"+x.id, i===0 || pendingDelete===x.id)}><summary><span class="t">Test<small>${fmtDate(x.date)}${x.t500?" · 500 m "+fmt(x.t500):""}</small></span><span class="v"><small>passo 3000</small>${sp3?fmt(sp3):"–"}${sp3&&spPrev?delta(sp3, spPrev, METRICS[0]):""}</span></summary><div class="body">
       <div class="metrics">
         ${cell(METRICS[1], x.t3000)}${cell(METRICS[0], split3000(x))}
         <div class="m"><small>FC 3000 fine → 3'</small><b>${hrRec(x.hr3000end,x.hr3000rec)}</b></div>
@@ -669,21 +796,21 @@ function renderHist(){
       </div>
       ${x.note?`<p class="hint" style="margin:10px 0 0">${esc(x.note)}</p>`:""}
       ${shareStatus(x)}
+      <div class="acts"><button class="btn small ghost" data-act="edit" data-id="${x.id}">Modifica</button><button class="btn small ghost del" data-act="del" data-id="${x.id}">Elimina</button></div>
       ${confirm}
-    </article>`;
-  }).join("");
+    </div></details>`;
+  }).join("") + `</div>`;
 }
 function renderWoList(){
   const list = sortedWo().reverse();
   if(!list.length) return `<div class="card empty"><b>Nessun allenamento</b>Registra il primo da Nuovo → Allenamento, oppure dal pulsante "Registra" sotto ogni allenamento nella scheda Programma.</div>`;
-  return list.map(w => {
+  return `<div class="flist">` + list.map((w,i) => {
     const sp = woSplit(w);
     const confirm = pendingDelete===w.id ? `<div class="confirm">Eliminare definitivamente questo allenamento?<div class="row"><button class="btn small danger" data-act="wdel-yes" data-id="${w.id}">Elimina</button><button class="btn small ghost" data-act="del-no">Annulla</button></div></div>` : "";
-    const title = w.label || (w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : w.type);
-    return `<article class="card">
-      <div class="sess-head"><div><h3>${esc(title)}</h3><div class="d"><span class="tag">${esc(w.type||"")}</span>${fmtDate(w.date)}</div></div>
-        <div class="row"><button class="btn small ghost" data-act="wedit" data-id="${w.id}">Modifica</button><button class="btn small ghost" data-act="wdel" data-id="${w.id}">Elimina</button></div></div>
-      ${w.refLabel && w.label ? `<p class="hint" style="margin:-4px 0 8px">${esc(w.refLabel)}</p>` : ""}
+    const title = w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : (w.label || w.type || "Allenamento");
+    const sub = [w.refLabel && w.refLabel.split(" · ").slice(2).join(" · "), w.refLabel ? w.label : ""].filter(Boolean).join(" — ");
+    return `<details class="fold" data-k="h${w.id}"${isOpen("h"+w.id, i===0 || pendingDelete===w.id)}><summary><span class="t">${esc(title)}<small>${fmtDate(w.date)} · ${esc(w.type||"")}${w.dist?" · "+w.dist.toLocaleString("it-IT")+" m":""}</small></span><span class="v"><small>passo</small>${sp?fmt(sp):"–"}</span></summary><div class="body">
+      ${sub ? `<p class="hint" style="margin:0 0 8px">${esc(sub)}</p>` : ""}
       <div class="metrics">
         <div class="m"><small>Tempo</small><b>${w.time ? fmt(w.time) : "–"}</b></div>
         <div class="m"><small>Distanza</small><b>${w.dist ? w.dist.toLocaleString("it-IT") + " m" : "–"}</b></div>
@@ -693,9 +820,10 @@ function renderWoList(){
       </div>
       ${w.note?`<p class="hint" style="margin:10px 0 0">${esc(w.note)}</p>`:""}
       ${shareStatus(w)}
+      <div class="acts"><button class="btn small ghost" data-act="wedit" data-id="${w.id}">Modifica</button><button class="btn small ghost del" data-act="wdel" data-id="${w.id}">Elimina</button></div>
       ${confirm}
-    </article>`;
-  }).join("");
+    </div></details>`;
+  }).join("") + `</div>`;
 }
 $("v-hist").addEventListener("click", e => { const h = e.target.closest("button[data-hm]"); if(h){ histMode = h.dataset.hm; pendingDelete = null; renderHist(); } });
 $("v-hist").addEventListener("click", async e => {
@@ -840,7 +968,9 @@ function renderHeader(){
   const sp = [...sorted()].reverse().map(split3000).find(v=>v!=null);
   $("lastSplit").textContent = sp ? fmt(sp) + "/500" : "–";
   const n = nextDue(), c = $("nextChip"), st = $("nextStat");
-  if(!n){ $("nextLbl").textContent = "Prossimo test"; c.textContent = "ogni 60 gg"; st.classList.remove("warn"); return; }
+  const h = $("testHint");
+  if(!n){ $("nextLbl").textContent = "Prossimo test"; c.textContent = "da fissare"; st.classList.remove("warn"); if(h) h.textContent = "Il test si identifica con la data. Prossimo test: data da fissare."; return; }
+  if(h) h.textContent = "Il test si identifica con la data. Prossimo test: " + n.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"}) + ".";
   const noon = new Date(); noon.setHours(12,0,0,0); const days = Math.round((n - noon)/86400000);
   $("nextLbl").textContent = days > 0 ? "Prossimo test tra" : "Test da fare";
   c.textContent = days > 0 ? days + (days===1?" giorno":" giorni") : n.toLocaleDateString("it-IT",{day:"numeric",month:"short"});
@@ -868,7 +998,7 @@ async function loadProgram(){
     progData = await r.json(); progError = false;
   }catch(e){ progError = true; }
   progBuiltFor = null; renderProg(); renderHeader();
-  if(!editingWoId) fillRefSelect();
+  if(!editingWoId){ fillRefSelect(); if(!$("wRef").value && !$("wTime").value && !$("wDist").value){ const sg = suggestRef(); if(sg){ $("wRef").value = sg.v; $("wType").value = sg.tipo; } } }
 }
 function currentProgram(today){
   const ps = (progData && progData.programmi) || [];
@@ -1058,7 +1188,7 @@ function athleteList(all){
   const roster = (teamCache.data && teamCache.data.athletes) || [];
   const names = [...new Set(roster.concat(all.workouts.map(w=>w.athlete), all.tests.map(t=>t.athlete)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,"it"));
   if(!names.length) return `<div class="card empty"><b>Nessun dato della squadra</b>Quando gli atleti inviano allenamenti e test, li vedrai qui.</div>`;
-  return names.map(n => {
+  return `<div class="flist">` + names.map(n => {
     const ws = all.workouts.filter(w=>w.athlete===n).sort((a,b)=>a.date<b.date?1:-1);
     const ts = all.tests.filter(t=>t.athlete===n).sort((a,b)=>a.date<b.date?1:-1);
     const lastD = [ws[0]&&ws[0].date, ts[0]&&ts[0].date].filter(Boolean).sort().pop();
@@ -1067,9 +1197,11 @@ function athleteList(all){
     const recW = ws.find(w=>w.hrEnd!=null && w.hrRec!=null);
     const t3 = ts.find(t=>t.t3000);
     const mine = n === (myName()||"Tu") ? `<span class="mine">TU</span>` : "";
-    return `<div class="card"><button type="button" class="ath" data-ath="${esc(n)}"><span><h3>${esc(n)}${mine}</h3><span class="d">${ws.length} allenamenti · ultimo ${lastD?agoTxt(ago):"–"}</span></span>${ago!=null && ago>7 ? `<span class="chip old">fermo da ${ago} gg</span>` : `<span class="go">›</span>`}</button>
-      <div class="mini"><div><small>Passo erg</small><b>${erg?fmt(woSplit(erg)):"–"}</b></div><div><small>Recupero 3'</small><b>${recW?"−"+(recW.hrEnd-recW.hrRec):"–"}</b></div><div><small>Test 3000</small><b>${t3?fmt(t3.t3000/6):"–"}</b></div></div></div>`;
-  }).join("");
+    const old = ago!=null && ago>7;
+    return `<details class="fold" data-k="a${esc(n)}"${isOpen("a"+n, false)}><summary><span class="t">${esc(n)}${mine}<small class="${old?"st-old":""}">${ws.length} ${ws.length===1?"allenamento":"allenamenti"} · ${lastD?(old?"fermo da "+ago+" giorni":"ultimo "+agoTxt(ago)):"nessun dato"}</small></span><span class="v"><small>ultimo test</small>${t3?fmt(t3.t3000/6):"–"}</span></summary><div class="body">
+      <div class="mini" style="margin-top:0"><div><small>Ultimo passo erg</small><b>${erg?fmt(woSplit(erg)):"–"}</b></div><div><small>Recupero 3'</small><b>${recW?(recW.hrEnd-recW.hrRec)+" bpm":"–"}</b></div><div><small>Test 3000 · ${t3?shortDate(t3.date):"–"}</small><b>${t3?fmt(t3.t3000/6):"–"}</b></div></div>
+      <div class="acts"><button type="button" class="btn small" data-ath="${esc(n)}">Apri scheda completa ›</button></div></div></details>`;
+  }).join("") + `</div>`;
 }
 function athleteDetail(n, all){
   const ws = all.workouts.filter(w=>w.athlete===n).sort((a,b)=>a.date<b.date?1:-1);
@@ -1077,7 +1209,7 @@ function athleteDetail(n, all){
   const wp = woPts(ws);
   const list = ws.map(w => { const sp = woSplit(w); return `<div class="rw"><span class="rk"></span><span class="nm">${esc(w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : (w.label||w.type))}${w.mine&&w.by!==undefined?`<span class="mine">inserito da te</span>`:""}</span><span class="pc">${sp?fmt(sp):(w.time?fmt(w.time):"–")}</span>
       <span class="sub">${fmtDate(w.date)} · ${esc(w.type||"")}${w.dist?" · "+w.dist.toLocaleString("it-IT")+" m":""}${w.time?" · "+fmt(w.time):""} · FC ${w.hrEnd??"–"} → ${w.hrRec??"–"}${w.hrEnd!=null&&w.hrRec!=null?" (−"+(w.hrEnd-w.hrRec)+")":""}</span></div>`; }).join("");
-  const tl = ts.map(t => `<div class="rw"><span class="rk"></span><span class="nm">${esc(t.label||"Test")}</span><span class="pc">${t.t3000?fmt(t.t3000/6):"–"}</span><span class="sub">${fmtDate(t.date)}${t.by?" · inserito da "+esc(t.by):""}</span>${testBlock(t)}</div>`).join("");
+  const tl = ts.map(t => `<div class="rw"><span class="rk"></span><span class="nm">${esc(testName(t))}</span><span class="pc">${t.t3000?fmt(t.t3000/6):"–"}</span><span class="sub">${fmtDate(t.date)}${t.by?" · inserito da "+esc(t.by):""}</span>${testBlock(t)}</div>`).join("");
   return `<button type="button" class="back" data-t="back">‹ Squadra</button>
     <div class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">${ws.length} allenamenti · ${ts.length} test</p></div>
     ${chart(WO_SPLIT, wp.erg.slice())}${chart(WO_REC, wp.rec.slice())}
@@ -1093,14 +1225,23 @@ function testBlock(t){
   return `<div class="mini">${c.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join("")}</div>${t.note?`<div class="note">${esc(t.note)}</div>`:""}`;
 }
 let teamTest = null;
+// ogni test va nel "ciclo" della data fissata dall'allenatore più vicina (entro 3 settimane), altrimenti nella sua data
+function testCycle(d){
+  const ds = (progData && progData.date_test) || []; const t = new Date(d+"T12:00:00");
+  let best = null, bd = 1e9; ds.forEach(x => { const g = Math.abs((new Date(x+"T12:00:00") - t)/864e5); if(g < bd){ bd = g; best = x; } });
+  return best && bd <= 21 ? best : d;
+}
 function byTest(all){
-  const g = {}; all.tests.forEach(t => { const k = t.label || "Test"; (g[k] = g[k] || []).push(t); });
-  const keys = Object.keys(g).sort((a,b) => { const la = g[a].map(t=>t.date).sort().pop(), lb = g[b].map(t=>t.date).sort().pop(); return la<lb?1:-1; });
+  const g = {}; all.tests.forEach(t => { const k = testCycle(t.date); (g[k] = g[k] || []).push(t); });
+  const keys = Object.keys(g).sort().reverse();
   if(!keys.length) return `<div class="card empty"><b>Nessun test</b>Qui vedrai i risultati dei test di tutti gli atleti.</div>`;
   if(!teamTest || !g[teamTest]) teamTest = keys[0];
   const rows = g[teamTest].slice().sort((a,b) => a.athlete.localeCompare(b.athlete,"it") || (a.date<b.date?-1:1));
-  return `<div class="card"><label>Test<select id="teamTestSel">${keys.map(k=>`<option${k===teamTest?" selected":""}>${esc(k)}</option>`).join("")}</select></label></div>
-    <div class="card"><h2>Atleti</h2><p class="hint">In ordine alfabetico · a destra il passo /500 sul 3000</p><div class="rows">${rows.map(t=>`<div class="rw"><span class="rk"></span><span class="nm">${esc(t.athlete)}</span><span class="pc">${t.t3000?fmt(t.t3000/6):"–"}</span><span class="sub">${fmtDate(t.date)}</span>${testBlock(t)}</div>`).join("")}</div></div>`;
+  const prevOf = t => all.tests.filter(x => x.athlete === t.athlete && x.date < t.date && x.t3000).sort((a,b)=>a.date<b.date?1:-1)[0];
+  return `<div class="card"><label>Test<select id="teamTestSel">${keys.map(k=>`<option value="${k}"${k===teamTest?" selected":""}>Test · ${fmtDate(k)} (${g[k].length} ${g[k].length===1?"atleta":"atleti"})</option>`).join("")}</select></label>
+    <p class="hint" style="margin:6px 0 0">In ordine alfabetico · a destra il passo /500 sul 3000 e la differenza col test precedente</p></div>
+    <div class="flist">${rows.map(t=>{ const pv = prevOf(t); const sp = t.t3000 ? t.t3000/6 : null;
+      return `<details class="fold" data-k="t${t.id}"${isOpen("t"+t.id, false)}><summary><span class="t">${esc(t.athlete)}<small>${t.date!==teamTest?fmtDate(t.date)+" · ":""}${t.t500?"500 m "+fmt(t.t500):"500 m –"}</small></span><span class="v"><small>passo 3000</small>${sp?fmt(sp):"–"}${sp&&pv?delta(sp, pv.t3000/6, METRICS[0]):""}</span></summary><div class="body">${testBlock(t)}</div></details>`; }).join("")}</div>`;
 }
 function byWorkout(all){
   const refs = {}; all.workouts.forEach(w => { const k = w.refLabel || (w.label ? w.type+" · "+w.label : w.type); (refs[k] = refs[k] || []).push(w); });

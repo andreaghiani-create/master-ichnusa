@@ -1,7 +1,8 @@
 {
- "aggiornato": "2026-11-29",
- "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG).",
+ "aggiornato": "2026-12-06",
+ "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG); servono a raggruppare i test e a mostrare il prossimo. tipo: Remoergometro, Barca, Corpo libero o Altro.",
  "date_test": [
+  "2026-10-17",
   "2026-12-05"
  ],
  "programmi": [
@@ -30,7 +31,8 @@
         "Remoergometro 20' a 18/20 colpi alla massima spinta · FC {fc75} · passo {split}",
         "4 circuiti come il riscaldamento",
         "10' allungamento"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 2",
@@ -44,7 +46,8 @@
         "<b>Trazioni 120 rip.</b> (20 per esercizio, ripetere 2 volte): proni, braccia distese sopra la testa, sollevare gambe e busto insieme; tirate al mento con kettlebell {kb}; sdraiati con manubri {db}, sollevare il petto e portare avanti i manubri a braccia a 90°",
         "<b>Lombari 100 rip.</b> (20 per esercizio): ponte con massima estensione della schiena; proni, sollevare solo la parte alta; proni, sollevare solo piedi e gambe; proni, sollevare mani e braccia; ponte isometrico fermi 40\"",
         "10' allungamento"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 3",
@@ -52,7 +55,8 @@
        "voci": [
         "Primi 5 km: alternare 500 m esercizi e 500 m lungo",
         "Ultimi 5 km lunghi a 18/20 colpi"
-       ]
+       ],
+       "tipo": "Barca"
       }
      ]
     },
@@ -70,7 +74,8 @@
         "2 volte 10' alternando 1' a 24 e 1' a 20 colpi · recupero 5' a 16 colpi, movimento lento di tecnica",
         "1 tabata: 20\" a 36 colpi e 40\" recupero, per 10'",
         "Isometria: 7 esercizi 20\" lavoro / 15\" recupero, 5 giri, 1' recupero tra i giri: spinte a terra fermandosi vicino a terra; accosciata con schiena al muro; proni, busto sollevato e braccia avanti a V; affondo su una gamba; affondo sull'altra; plank; ponte con schiena inarcata al massimo"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 2",
@@ -80,7 +85,8 @@
         "Remoergometro 2 × 2000 m a 5\" in meno del passo del test · passo {split5} · in alternativa 2 × 4 km al passo del test {split} · massimo 22 colpi · recupero 8' a 16 colpi lento di tecnica",
         "Braccia al remoergometro, tabata 20\" lavoro / 10\" recupero per 5 volte ogni esercizio: bicipiti, tricipiti, deltoidi · {arms}",
         "10' allungamento"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 3",
@@ -88,7 +94,8 @@
        "voci": [
         "5 km tecnica: 500 m esercizio e 500 m lungo",
         "5 km intervallato: 30 colpi a 26/28 e 20 colpi di recupero"
-       ]
+       ],
+       "tipo": "Barca"
       }
      ]
     },
@@ -97,21 +104,127 @@
      "dal": "2026-11-09",
      "al": "2026-11-15",
      "nota": "Come la 1ª settimana. Obiettivo: ridurre i tempi, anche di poco, in remoergometro e in barca, a parità di colpi. Nel corpo libero migliorare coordinazione e velocità di esecuzione.",
-     "allenamenti": []
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro + circuiti",
+       "voci": [
+        "Riscaldamento: 10 spinte a terra, 20 accosciate, 20 addominali, 20 lombari, 10 saltelli · 3 giri senza recupero",
+        "Remoergometro 20' esercizi alternati a voga lunga a 18/20 colpi (1' esercizio, 1' voga lunga):<ul> <li><b>a) Stop in ripresa</b>: gambe dritte, braccia dritte oltre le ginocchia, pronti a partire col carrello; contare fino a 3 e partire. Scopo: la sequenza giusta in ripresa.</li> <li><b>b) Voga a carrello pieno</b>: spingere al massimo con le gambe, busto flesso e braccia dritte, senza stop. Scopo: sentire la spinta di gambe.</li></ul>",
+        "Remoergometro 20' a 18/20 colpi alla massima spinta · FC {fc75} · passo {split}",
+        "4 circuiti come il riscaldamento",
+        "10' allungamento"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Remoergometro + corpo libero",
+       "voci": [
+        "Remoergometro 12': 1' esercizi e 1' lungo (due esercizi, 6' ciascuno)",
+        "20' lungo alla velocità del 1° allenamento · passo {split}",
+        "<b>Gambe 160 rip.</b> (20 per esercizio, ripetere 2 volte): accosciate con elastico con molleggio; 20 jumping jack; accosciate con kettlebell {kb} al petto con molleggio; 20 saltelli da accosciata a massima estensione, braccia in alto",
+        "<b>Pettorali 100 rip.</b> (ripetere 2 volte, 10\" tra le serie): 10 spinte mani sotto le spalle (se non riesci: mani su una panca, più è alta più è facile, oppure in ginocchio); 10 impugnatura larga; 10 impugnatura stretta; 10 a destra; 10 a sinistra",
+        "<b>Addominali 120 rip.</b> (20 per esercizio): crunch con gambe a 90°; girate a destra; girate a sinistra; sollevare le gambe con mani sotto la schiena; raggruppamenti gambe-busto; plank 50\"",
+        "<b>Trazioni 120 rip.</b> (20 per esercizio, ripetere 2 volte): proni, braccia distese sopra la testa, sollevare gambe e busto insieme; tirate al mento con kettlebell {kb}; sdraiati con manubri {db}, sollevare il petto e portare avanti i manubri a braccia a 90°",
+        "<b>Lombari 100 rip.</b> (20 per esercizio): ponte con massima estensione della schiena; proni, sollevare solo la parte alta; proni, sollevare solo piedi e gambe; proni, sollevare mani e braccia; ponte isometrico fermi 40\"",
+        "10' allungamento"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Barca 10 km",
+       "voci": [
+        "Primi 5 km: alternare 500 m esercizi e 500 m lungo",
+        "Ultimi 5 km lunghi a 18/20 colpi"
+       ],
+       "tipo": "Barca"
+      }
+     ]
     },
     {
      "n": 4,
      "dal": "2026-11-16",
      "al": "2026-11-22",
      "nota": "Come la 2ª settimana, con gli stessi obiettivi della 3ª.",
-     "allenamenti": []
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro + tabata + isometria",
+       "voci": [
+        "Remoergometro 12' riscaldamento con esercizi (come sopra)",
+        "2 volte 10' alternando 1' a 24 e 1' a 20 colpi · recupero 5' a 16 colpi, movimento lento di tecnica",
+        "1 tabata: 20\" a 36 colpi e 40\" recupero, per 10'",
+        "Isometria: 7 esercizi 20\" lavoro / 15\" recupero, 5 giri, 1' recupero tra i giri: spinte a terra fermandosi vicino a terra; accosciata con schiena al muro; proni, busto sollevato e braccia avanti a V; affondo su una gamba; affondo sull'altra; plank; ponte con schiena inarcata al massimo"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Circuito + 2×2000 m + braccia",
+       "voci": [
+        "Circuito di riscaldamento, 2 volte: 10 spinte a terra staccando le mani; 30 accosciate; 20 tirate al mento con bilanciere da 8 kg o elastico; 20 skip e 20 scalciate; 15 addominali a libretto; 20 lombari proni sollevando gambe e braccia",
+        "Remoergometro 2 × 2000 m a 5\" in meno del passo del test · passo {split5} · in alternativa 2 × 4 km al passo del test {split} · massimo 22 colpi · recupero 8' a 16 colpi lento di tecnica",
+        "Braccia al remoergometro, tabata 20\" lavoro / 10\" recupero per 5 volte ogni esercizio: bicipiti, tricipiti, deltoidi · {arms}",
+        "10' allungamento"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Barca 10 km",
+       "voci": [
+        "5 km tecnica: 500 m esercizio e 500 m lungo",
+        "5 km intervallato: 30 colpi a 26/28 e 20 colpi di recupero"
+       ],
+       "tipo": "Barca"
+      }
+     ]
     },
     {
      "n": 5,
      "dal": "2026-11-23",
      "al": "2026-11-29",
      "nota": "Recupero: lavoro al 50% della 1ª settimana; nel tempo ricavato, allungamento muscolare ed elasticità.",
-     "allenamenti": []
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro + circuiti · al 50%",
+       "voci": [
+        "Riscaldamento: 10 spinte a terra, 20 accosciate, 20 addominali, 20 lombari, 10 saltelli · 3 giri senza recupero",
+        "Remoergometro 20' esercizi alternati a voga lunga a 18/20 colpi (1' esercizio, 1' voga lunga):<ul> <li><b>a) Stop in ripresa</b>: gambe dritte, braccia dritte oltre le ginocchia, pronti a partire col carrello; contare fino a 3 e partire. Scopo: la sequenza giusta in ripresa.</li> <li><b>b) Voga a carrello pieno</b>: spingere al massimo con le gambe, busto flesso e braccia dritte, senza stop. Scopo: sentire la spinta di gambe.</li></ul>",
+        "Remoergometro 20' a 18/20 colpi alla massima spinta · FC {fc75} · passo {split}",
+        "4 circuiti come il riscaldamento",
+        "10' allungamento"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Remoergometro + corpo libero · al 50%",
+       "voci": [
+        "Remoergometro 12': 1' esercizi e 1' lungo (due esercizi, 6' ciascuno)",
+        "20' lungo alla velocità del 1° allenamento · passo {split}",
+        "<b>Gambe 160 rip.</b> (20 per esercizio, ripetere 2 volte): accosciate con elastico con molleggio; 20 jumping jack; accosciate con kettlebell {kb} al petto con molleggio; 20 saltelli da accosciata a massima estensione, braccia in alto",
+        "<b>Pettorali 100 rip.</b> (ripetere 2 volte, 10\" tra le serie): 10 spinte mani sotto le spalle (se non riesci: mani su una panca, più è alta più è facile, oppure in ginocchio); 10 impugnatura larga; 10 impugnatura stretta; 10 a destra; 10 a sinistra",
+        "<b>Addominali 120 rip.</b> (20 per esercizio): crunch con gambe a 90°; girate a destra; girate a sinistra; sollevare le gambe con mani sotto la schiena; raggruppamenti gambe-busto; plank 50\"",
+        "<b>Trazioni 120 rip.</b> (20 per esercizio, ripetere 2 volte): proni, braccia distese sopra la testa, sollevare gambe e busto insieme; tirate al mento con kettlebell {kb}; sdraiati con manubri {db}, sollevare il petto e portare avanti i manubri a braccia a 90°",
+        "<b>Lombari 100 rip.</b> (20 per esercizio): ponte con massima estensione della schiena; proni, sollevare solo la parte alta; proni, sollevare solo piedi e gambe; proni, sollevare mani e braccia; ponte isometrico fermi 40\"",
+        "10' allungamento"
+       ],
+       "tipo": "Remoergometro"
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Barca 10 km · al 50%",
+       "voci": [
+        "Primi 5 km: alternare 500 m esercizi e 500 m lungo",
+        "Ultimi 5 km lunghi a 18/20 colpi"
+       ],
+       "tipo": "Barca"
+      }
+     ]
     },
     {
      "n": 6,
@@ -127,7 +240,8 @@
         "Remoergometro: 2 esercizi, 5' ciascuno, 30\" esercizio e 30\" lungo",
         "<b>Piramidale</b> da 10 a 60 colpi e ritorno, recupero metà dei colpi del lavoro · lavoro a 22 colpi, recupero a 16:<ul><li>10 lavoro – 5 recupero</li><li>20 – 10</li><li>30 – 15</li><li>40 – 20</li><li>50 – 25</li><li>60 – 30</li><li>poi a ritroso fino a 10</li></ul>",
         "Addominali + lombari: 4 serie senza recupero da 25 ripetizioni (addominali a 90° e lombari a ponte)"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 2",
@@ -139,7 +253,8 @@
         "Remoergometro: 10 volate da 1' a 22–24 colpi con 1' di recupero",
         "3' di recupero a 14–16 colpi",
         "3 volte 3': 1' a 20 – 1' a 24 – 1' a 28 colpi, con 1' di recupero"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 3",
@@ -147,7 +262,8 @@
        "voci": [
         "Test al remoergometro come quelli già svolti (3000 m a 22 colpi e 500 m) + alcuni test fisici",
         "Registra i risultati in <b>Nuovo → Test</b>"
-       ]
+       ],
+       "tipo": "Remoergometro"
       }
      ]
     },
@@ -165,7 +281,8 @@
         "20' di seguito: 5' a 18 + 5' a 20 + 5' a 22 + 5' a 24 colpi (ultimo minuto al massimo dei colpi)",
         "<b>Elastici, tabata</b> 20\" lavoro e 10\" recupero × 8 volte, 2 esercizi per gruppo muscolare, 2' di recupero tra gli esercizi (utile un'app timer sul telefono):<ul><li><b>Petto</b>: spinte a terra con elastico (uomini 20 kg, donne 10 kg), sdraiati con l'elastico sotto la schiena, come le spinte su panca; dalla stessa posizione, aperture di braccia</li><li><b>Gambe</b>: accosciate-stacchi con elastico doppio sotto i piedi (uomini 30 kg, donne 20 kg), braccia dritte come negli stacchi; jumping jack sugli avampiedi</li><li><b>Dorsali</b>: tirate al mento (uomini 30 kg, donne 20 kg); seduti a gambe distese, elastico doppio sotto i piedi, stesso carico: rematore</li><li><b>Addominali</b>: plank; gambe a 90° con mani al petto</li><li><b>Lombari</b>: ponte a massima estensione; proni, sollevare gambe e braccia</li></ul>",
         "Il lavoro è statico e serve per la forza: tenere la posizione da fermi con una corretta tensione del muscolo che si sta allenando"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 2",
@@ -174,7 +291,8 @@
         "Remoergometro 10' esercizi come in precedenza (riscaldamento)",
         "3 volte 2000 m: 500 m a 20 colpi – 500 m a 22 – 500 m a 24 – 500 m a 26; ultimi 100 m al massimo dei colpi · 5' di recupero a 14–16 colpi",
         "5 circuiti a corpo libero come nel 1° allenamento della 6ª settimana"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 3",
@@ -182,7 +300,8 @@
        "voci": [
         "3 km esercizi",
         "7 km continui di fondo a massima spinta di gambe e via di braccia, senza fermarsi se non per girare (si beve alla fine)"
-       ]
+       ],
+       "tipo": "Barca"
       }
      ]
     },
@@ -200,7 +319,8 @@
         "Remoergometro: 2 esercizi, 5' ciascuno, 30\" esercizio e 30\" lungo",
         "<b>Piramidale</b> da 10 a 60 colpi e ritorno, recupero metà dei colpi del lavoro · lavoro a 22 colpi, recupero a 16:<ul><li>10 lavoro – 5 recupero</li><li>20 – 10</li><li>30 – 15</li><li>40 – 20</li><li>50 – 25</li><li>60 – 30</li><li>poi a ritroso fino a 10</li></ul>",
         "Addominali + lombari: 4 serie senza recupero da 25 ripetizioni (addominali a 90° e lombari a ponte)"
-       ]
+       ],
+       "tipo": "Remoergometro"
       },
       {
        "titolo": "Allenamento 2",
@@ -212,7 +332,8 @@
         "Remoergometro: 10 volate da 1' a 22–24 colpi con 1' di recupero",
         "3' di recupero a 14–16 colpi",
         "3 volte 3': 1' a 20 – 1' a 24 – 1' a 28 colpi, con 1' di recupero"
-       ]
+       ],
+       "tipo": "Remoergometro"
       }
      ]
     }
