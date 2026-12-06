@@ -188,7 +188,10 @@ label{color:var(--ink);font-weight:600}
 input,select,textarea{background:var(--field);border:1.5px solid var(--field-line);color:var(--ink);padding:8px 10px;font-size:16px}
 input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--gold);outline-offset:0;border-color:var(--accent)}
-.grid{gap:8px}
+.grid{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.grid>*{min-width:0}
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-height:42px;max-width:100%}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
 .metrics{gap:4px 12px}
 .m{border-top:1.5px solid var(--line)}
 .m b{font-size:16px}
@@ -313,7 +316,7 @@ details.day>summary{align-items:center}
           <label>Data<input type="date" id="wDate"></label>
           <label>Tipo<select id="wType"><option>Remoergometro</option><option>Barca</option><option>Corpo libero</option><option>Altro</option></select></label>
           <label class="full">Allenamento del programma<select id="wRef"><option value="">Libero / non dal programma</option></select></label>
-          <label class="full">Lavoro svolto<input id="wLabel" placeholder="es. 20' a 18/20 colpi"></label>
+          <label class="full" id="wLabelL">Cosa hai fatto <small style="font-weight:500;color:var(--muted)">(solo per allenamenti fuori programma)</small><input id="wLabel" placeholder="es. uscita in singolo, 6 km a 18 colpi"></label>
         </div>
       </div>
       <div class="card">
@@ -327,7 +330,7 @@ details.day>summary{align-items:center}
           <label>FC dopo 3'<input class="num" id="wHrRec" inputmode="numeric" placeholder="bpm"></label>
         </div>
         <div class="lcd"><span>Passo medio /500 m</span><b id="wSplit">–:––.–</b></div>
-        <label style="margin-top:12px">Note<textarea id="wNote" placeholder="Sensazioni, condizioni del mare, esercizi"></textarea></label>
+        <label style="margin-top:12px">Note<textarea id="wNote" placeholder="Sensazioni, condizioni del mare, variazioni rispetto al programma"></textarea></label>
       </div>
       <button class="btn" type="submit" id="wSave">Salva allenamento</button>
       <button class="btn ghost" type="button" id="wCancel" hidden>Annulla modifica</button>
@@ -396,7 +399,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.6 · 6 dicembre 2026";
+const APP_VERSION = "2.6.1 · 6 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -656,7 +659,10 @@ function fillRefSelect(keep){
 $("wRef").addEventListener("change", e => {
   const o = progOptions().find(x => x.v === e.target.value);
   if(o) $("wType").value = o.tipo;
+  syncLabelField();
 });
+// con un allenamento del programma il lavoro è quello previsto: la descrizione serve solo per quelli liberi (i dettagli vanno nelle note)
+function syncLabelField(){ const prog = !!$("wRef").value; $("wLabelL").hidden = prog; if(prog && !editingWoId) $("wLabel").value = ""; }
 // allenamento proposto: il primo della settimana in corso non ancora registrato da me
 function suggestRef(){
   const today = new Date().toISOString().slice(0,10);
@@ -667,7 +673,7 @@ function suggestRef(){
 function resetWoForm(){
   $("fw").reset(); editingWoId = null;
   $("wDate").value = new Date().toISOString().slice(0,10);
-  const sg = suggestRef(); fillRefSelect(sg ? sg.v : ""); if(sg) $("wType").value = sg.tipo;
+  const sg = suggestRef(); fillRefSelect(sg ? sg.v : ""); if(sg) $("wType").value = sg.tipo; syncLabelField();
   clearWarn("fw");
   $("woTitle").textContent = "Nuovo allenamento"; $("wSave").textContent = "Salva allenamento"; $("wCancel").hidden = true;
   fillAthSel("wAth","");
@@ -701,7 +707,7 @@ $("fw").addEventListener("submit", async e => {
 function editWorkout(id){
   const w = workouts.find(x=>x.id===id); if(!w) return;
   editingWoId = id;
-  $("wDate").value = w.date; $("wType").value = w.type || "Altro"; fillRefSelect(w.ref || "");
+  $("wDate").value = w.date; $("wType").value = w.type || "Altro"; fillRefSelect(w.ref || ""); $("wLabelL").hidden = !!w.ref && !w.label;
   $("wLabel").value = w.label || ""; $("wTime").value = w.time ? fmt(w.time) : ""; $("wDist").value = w.dist ?? "";
   $("wSpm").value = w.spm ?? ""; $("wHrEnd").value = w.hrEnd ?? ""; $("wHrRec").value = w.hrRec ?? ""; $("wNote").value = w.note || "";
   $("woTitle").textContent = "Modifica allenamento"; $("wSave").textContent = "Salva modifiche"; $("wCancel").hidden = false;
@@ -710,7 +716,7 @@ function editWorkout(id){
 }
 function logFromProgram(ref){
   resetWoForm(); fillRefSelect(ref);
-  const o = progOptions().find(x => x.v === ref); if(o) $("wType").value = o.tipo;
+  const o = progOptions().find(x => x.v === ref); if(o) $("wType").value = o.tipo; syncLabelField();
   setNewMode("wo"); showView("test");
 }
 const sortedWo = () => workouts.slice().sort((a,b)=> a.date<b.date?-1:a.date>b.date?1:(a.updatedAt<b.updatedAt?-1:1));
@@ -998,7 +1004,7 @@ async function loadProgram(){
     progData = await r.json(); progError = false;
   }catch(e){ progError = true; }
   progBuiltFor = null; renderProg(); renderHeader();
-  if(!editingWoId){ fillRefSelect(); if(!$("wRef").value && !$("wTime").value && !$("wDist").value){ const sg = suggestRef(); if(sg){ $("wRef").value = sg.v; $("wType").value = sg.tipo; } } }
+  if(!editingWoId){ fillRefSelect(); if(!$("wRef").value && !$("wTime").value && !$("wDist").value){ const sg = suggestRef(); if(sg){ $("wRef").value = sg.v; $("wType").value = sg.tipo; } } syncLabelField(); }
 }
 function currentProgram(today){
   const ps = (progData && progData.programmi) || [];
