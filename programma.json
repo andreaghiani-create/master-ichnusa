@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-06",
+ "aggiornato": "2026-12-21",
  "nota_segnaposto": "Nei testi: {fc75} FC al 75%, {split} passo test 3000, {split5} passo test meno 5 secondi, {kb} kettlebell, {db} manubri, {arms} pesi braccia. Si sostituiscono con i valori di ogni atleta. date_test: date dei test fissate dall’allenatore (formato AAAA-MM-GG); servono a raggruppare i test e a mostrare il prossimo. tipo: Remoergometro, Barca, Corpo libero o Altro. musica: brano del pulsante ▶ (titolo e link per Apple Music, Spotify, YouTube; per Spotify si può mettere il link diretto del brano).",
  "date_test": [
   "2026-10-17",
@@ -14,7 +14,7 @@
  "programmi": [
   {
    "id": "inverno-2026-blocco-1",
-   "titolo": "Inverno 2026/27 · settimane 1–8",
+   "titolo": "Inverno 2026/27 · settimane 1–10",
    "sottotitolo": "Da metà ottobre 2026 al 4 aprile 2027 · 3 allenamenti a settimana",
    "intro": [
     "<b>Aerobico:</b> fondo, progressioni, piramidali e intervallato lungo a colpi controllati, esercizi. Remoergometro e barca.",
@@ -340,6 +340,84 @@
         "3 volte 3': 1' a 20 – 1' a 24 – 1' a 28 colpi, con 1' di recupero"
        ],
        "tipo": "Remoergometro"
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "dal": "2026-12-21",
+     "al": "2026-12-27",
+     "nota": "<b>Come vogare al remoergometro in queste due settimane:</b> palata veloce e <b>il numero di colpi al minuto più basso possibile</b> che ti permette di tenere i watt indicati. Conta la velocità all'attacco e nel finale delle braccia: le mani non si devono mai fermare.",
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro 3 × 1000 m in progressione + elastici",
+       "tipo": "Remoergometro",
+       "voci": [
+        "<b>Riscaldamento al remoergometro: 10 minuti</b> = 2 esercizi da 5 minuti ciascuno",
+        "<b>3 volte 1000 metri in progressione.</b> Ogni 1000 m si fa tutto di seguito, senza fermarsi, alzando i watt ogni 250 m:<ol><li>primi 250 m: <b>160 watt</b> uomini · <b>140 watt</b> donne</li><li>secondi 250 m: <b>180 watt</b> uomini · <b>160 watt</b> donne</li><li>terzi 250 m: <b>200 watt</b> uomini · <b>180 watt</b> donne</li><li>ultimi 250 m: <b>220 watt</b> uomini · <b>200 watt</b> donne</li></ol>",
+        "<b>Recupero tra un 1000 m e l'altro: 4 minuti</b> continuando a vogare piano a 16 colpi al minuto",
+        "<b>Elastici, tabata</b> 20\" lavoro e 10\" recupero × 8 volte, 2 esercizi per gruppo muscolare, 2' di recupero tra gli esercizi (utile un'app timer sul telefono):<ul><li><b>Petto</b>: spinte a terra con elastico (uomini 20 kg, donne 10 kg), sdraiati con l'elastico sotto la schiena, come le spinte su panca; dalla stessa posizione, aperture di braccia</li><li><b>Gambe</b>: accosciate-stacchi con elastico doppio sotto i piedi (uomini 30 kg, donne 20 kg), braccia dritte come negli stacchi; jumping jack sugli avampiedi</li><li><b>Dorsali</b>: tirate al mento (uomini 30 kg, donne 20 kg); seduti a gambe distese, elastico doppio sotto i piedi, stesso carico: rematore</li><li><b>Addominali</b>: plank; gambe a 90° con mani al petto</li><li><b>Lombari</b>: ponte a massima estensione; proni, sollevare gambe e braccia</li></ul>",
+        "Il lavoro è statico e serve per la forza: tenere la posizione da fermi con una corretta tensione del muscolo che si sta allenando"
+       ]
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Remoergometro fartlek a piramide con il damper + 6 circuiti",
+       "tipo": "Remoergometro",
+       "voci": [
+        "<b>Riscaldamento al remoergometro: 10 minuti</b> = 2 esercizi da 5 minuti ciascuno, come nell'allenamento 1",
+        "<b>Fartlek a piramide.</b> In ogni blocco si fanno <b>2 volte 1 minuto di lavoro</b>, ognuna seguita da <b>1 minuto di recupero</b>. A ogni blocco cambia la posizione del damper (la leva sul lato del volano) e il watt da tenere:<ol><li>damper <b>10</b>: <b>150 watt</b> uomini · <b>130 watt</b> donne</li><li>damper <b>8</b>: <b>170 watt</b> uomini · <b>150 watt</b> donne</li><li>damper <b>6</b>: <b>190 watt</b> uomini · <b>170 watt</b> donne</li><li>damper <b>4</b>: <b>210 watt</b> uomini · <b>190 watt</b> donne</li></ol>",
+        "<b>Poi si risale al contrario</b>, con gli stessi watt di prima per ogni damper: damper <b>6</b> → damper <b>8</b> → damper <b>10</b>",
+        "<b>6 circuiti a corpo libero.</b> In ogni circuito si fanno tutti e 5 gli esercizi, uno dopo l'altro, con lo stesso numero di ripetizioni. Il numero sale a ogni circuito:<ol><li>circuito: <b>10</b> ripetizioni per esercizio</li><li>circuito: <b>11</b> ripetizioni per esercizio</li><li>circuito: <b>12</b> ripetizioni per esercizio</li><li>circuito: <b>13</b> ripetizioni per esercizio</li><li>circuito: <b>14</b> ripetizioni per esercizio</li><li>circuito: <b>15</b> ripetizioni per esercizio</li></ol>Gli esercizi:<ol><li><b>Spinte</b> con le mani appoggiate sulla guida del remoergometro</li><li><b>Saltelli</b>: scendi a metà accosciata e salta verso l'alto</li><li><b>Addominali</b> a 90°</li><li><b>Lombari</b>: a pancia in giù, solleva insieme gambe e braccia</li><li><b>Jumping jack</b></li></ol>"
+       ]
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Uscita in barca",
+       "tipo": "Barca",
+       "voci": [
+        "Uscita in barca"
+       ]
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "dal": "2026-12-28",
+     "al": "2027-01-03",
+     "nota": "Stesso programma della 9ª settimana. <b>Come vogare al remoergometro in queste due settimane:</b> palata veloce e <b>il numero di colpi al minuto più basso possibile</b> che ti permette di tenere i watt indicati. Conta la velocità all'attacco e nel finale delle braccia: le mani non si devono mai fermare.",
+     "allenamenti": [
+      {
+       "titolo": "Allenamento 1",
+       "sottotitolo": "Remoergometro 3 × 1000 m in progressione + elastici",
+       "tipo": "Remoergometro",
+       "voci": [
+        "<b>Riscaldamento al remoergometro: 10 minuti</b> = 2 esercizi da 5 minuti ciascuno",
+        "<b>3 volte 1000 metri in progressione.</b> Ogni 1000 m si fa tutto di seguito, senza fermarsi, alzando i watt ogni 250 m:<ol><li>primi 250 m: <b>160 watt</b> uomini · <b>140 watt</b> donne</li><li>secondi 250 m: <b>180 watt</b> uomini · <b>160 watt</b> donne</li><li>terzi 250 m: <b>200 watt</b> uomini · <b>180 watt</b> donne</li><li>ultimi 250 m: <b>220 watt</b> uomini · <b>200 watt</b> donne</li></ol>",
+        "<b>Recupero tra un 1000 m e l'altro: 4 minuti</b> continuando a vogare piano a 16 colpi al minuto",
+        "<b>Elastici, tabata</b> 20\" lavoro e 10\" recupero × 8 volte, 2 esercizi per gruppo muscolare, 2' di recupero tra gli esercizi (utile un'app timer sul telefono):<ul><li><b>Petto</b>: spinte a terra con elastico (uomini 20 kg, donne 10 kg), sdraiati con l'elastico sotto la schiena, come le spinte su panca; dalla stessa posizione, aperture di braccia</li><li><b>Gambe</b>: accosciate-stacchi con elastico doppio sotto i piedi (uomini 30 kg, donne 20 kg), braccia dritte come negli stacchi; jumping jack sugli avampiedi</li><li><b>Dorsali</b>: tirate al mento (uomini 30 kg, donne 20 kg); seduti a gambe distese, elastico doppio sotto i piedi, stesso carico: rematore</li><li><b>Addominali</b>: plank; gambe a 90° con mani al petto</li><li><b>Lombari</b>: ponte a massima estensione; proni, sollevare gambe e braccia</li></ul>",
+        "Il lavoro è statico e serve per la forza: tenere la posizione da fermi con una corretta tensione del muscolo che si sta allenando"
+       ]
+      },
+      {
+       "titolo": "Allenamento 2",
+       "sottotitolo": "Remoergometro fartlek a piramide con il damper + 6 circuiti",
+       "tipo": "Remoergometro",
+       "voci": [
+        "<b>Riscaldamento al remoergometro: 10 minuti</b> = 2 esercizi da 5 minuti ciascuno, come nell'allenamento 1",
+        "<b>Fartlek a piramide.</b> In ogni blocco si fanno <b>2 volte 1 minuto di lavoro</b>, ognuna seguita da <b>1 minuto di recupero</b>. A ogni blocco cambia la posizione del damper (la leva sul lato del volano) e il watt da tenere:<ol><li>damper <b>10</b>: <b>150 watt</b> uomini · <b>130 watt</b> donne</li><li>damper <b>8</b>: <b>170 watt</b> uomini · <b>150 watt</b> donne</li><li>damper <b>6</b>: <b>190 watt</b> uomini · <b>170 watt</b> donne</li><li>damper <b>4</b>: <b>210 watt</b> uomini · <b>190 watt</b> donne</li></ol>",
+        "<b>Poi si risale al contrario</b>, con gli stessi watt di prima per ogni damper: damper <b>6</b> → damper <b>8</b> → damper <b>10</b>",
+        "<b>6 circuiti a corpo libero.</b> In ogni circuito si fanno tutti e 5 gli esercizi, uno dopo l'altro, con lo stesso numero di ripetizioni. Il numero sale a ogni circuito:<ol><li>circuito: <b>10</b> ripetizioni per esercizio</li><li>circuito: <b>11</b> ripetizioni per esercizio</li><li>circuito: <b>12</b> ripetizioni per esercizio</li><li>circuito: <b>13</b> ripetizioni per esercizio</li><li>circuito: <b>14</b> ripetizioni per esercizio</li><li>circuito: <b>15</b> ripetizioni per esercizio</li></ol>Gli esercizi:<ol><li><b>Spinte</b> con le mani appoggiate sulla guida del remoergometro</li><li><b>Saltelli</b>: scendi a metà accosciata e salta verso l'alto</li><li><b>Addominali</b> a 90°</li><li><b>Lombari</b>: a pancia in giù, solleva insieme gambe e braccia</li><li><b>Jumping jack</b></li></ol>"
+       ]
+      },
+      {
+       "titolo": "Allenamento 3",
+       "sottotitolo": "Uscita in barca",
+       "tipo": "Barca",
+       "voci": [
+        "Uscita in barca"
+       ]
       }
      ]
     }
