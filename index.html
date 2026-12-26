@@ -649,7 +649,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "3.0 · 26 dicembre 2026";
+const APP_VERSION = "3.0.1 · 26 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -2009,14 +2009,29 @@ $("tmOpen").addEventListener("click", tmOpen);
 
 /* ---------- B1 · importa da ErgData / Concept2 ---------- */
 function c2ParseText(t){
-  const out = {}; t = String(t || "");
-  for(const m of t.matchAll(/(^|[^\d\/.,:])(\d{1,3}(?:[.,]\d{3})+|\d{3,6})\s?(?:m|metri|meters)\b/gi)){ const v = parseInt(m[2].replace(/[.,]/g,""), 10); if(v >= 100 && v <= 100000){ out.dist = v; break; } }
-  for(const m of t.matchAll(/(^|[^\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d))?/g)){
-    const after = t.slice(m.index + m[0].length); if(/^\d|^:/.test(after) || /^\s*\/\s*500/.test(after)) continue;   // non è un tempo intero (è un passo /500)
+  const out = {}; t = String(t || "").replace(/\s+/g, " ");
+  // 1) pagina del Logbook Concept2: il valore sta PRIMA dell'etichetta (5,685 Meters · 26:00.0 Time · 137 Heart Rate), tranne "Stroke Rate 20"
+  const lb = {
+    dist: t.match(/(\d{1,3}(?:,\d{3})+|\d{3,6})\s*Meters\b/i),
+    time: t.match(/((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d)?)\s*Time\b/i),
+    hr:   t.match(/(\d{2,3})\s*Heart Rate\b/i),
+    spm:  t.match(/Stroke Rate\s*\|?\s*(\d{2})\b/i),
+    date: t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})\b/)
+  };
+  if(lb.dist) out.dist = parseInt(lb.dist[1].replace(/,/g,""), 10);
+  if(lb.time){ const q = lb.time[1].split(":").map(Number); out.time = q.length === 3 ? q[0]*3600 + q[1]*60 + q[2] : q[0]*60 + q[1]; }
+  if(lb.hr){ const v = parseInt(lb.hr[1],10); if(v > 50 && v < 220){ out.hrAvg = v; out.c2 = true; } }
+  if(lb.spm){ const v = parseInt(lb.spm[1],10); if(v >= 10 && v <= 60) out.spm = v; }
+  if(lb.date){ const mm = ["january","february","march","april","may","june","july","august","september","october","november","december"].indexOf(lb.date[1].toLowerCase()) + 1;
+    out.date = `${lb.date[3]}-${String(mm).padStart(2,"0")}-${String(lb.date[2]).padStart(2,"0")}`; }
+  // 2) testo libero (condivisione di ErgData, appunti): solo ciò che manca
+  if(out.dist == null) for(const m of t.matchAll(/(^|[^\d\/.,:])(\d{1,3}(?:[.,]\d{3})+|\d{3,6})\s?(?:m|metri|meters)\b/gi)){ const v = parseInt(m[2].replace(/[.,]/g,""), 10); if(v >= 100 && v <= 100000){ out.dist = v; break; } }
+  if(out.time == null) for(const m of t.matchAll(/(^|[^\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d))?/g)){
+    const after = t.slice(m.index + m[0].length); if(/^\d|^:/.test(after) || /^\s*\/\s*500/.test(after)) continue;   // è un passo /500, non il tempo
     const h = m[2] ? parseInt(m[2],10) : 0, mi = parseInt(m[3],10), x = parseInt(m[4],10), d = m[5] ? parseInt(m[5],10) : 0;
     if(x >= 60 || (m[2] && mi >= 60)) continue; const sec = h*3600 + mi*60 + x + d/10; if(sec >= 30){ out.time = sec; break; } }
-  const sp = t.match(/\b(\d{2})\s*(?:s\/m|spm|colpi)\b/i) || t.match(/(?:s\/m|spm|stroke rate|colpi)\D{0,12}(\d{2})\b/i); if(sp){ const v = parseInt(sp[1],10); if(v >= 10 && v <= 60) out.spm = v; }
-  const hr = t.match(/\b(\d{2,3})\s*bpm/i) || t.match(/(?:heart rate|\bhr\b|\bfc\b)\D{0,15}(\d{2,3})/i); if(hr){ const v = parseInt(hr[1],10); if(v > 60 && v < 220) out.hr = v; }
+  if(out.spm == null){ const sp = t.match(/\b(\d{2})\s*(?:s\/m|spm|colpi)\b/i) || t.match(/(?:s\/m|spm|colpi)\D{0,6}(\d{2})\b/i); if(sp){ const v = parseInt(sp[1],10); if(v >= 10 && v <= 60) out.spm = v; } }
+  if(out.hrAvg == null){ const hr = t.match(/\b(\d{2,3})\s*bpm/i); if(hr){ const v = parseInt(hr[1],10); if(v > 50 && v < 220) out.hr = v; } }
   const link = t.match(/https:\/\/log\.concept2\.com\/share\/\d+\/\d+/); if(link) out.url = link[0];
   return out;
 }
@@ -2026,15 +2041,16 @@ async function c2Import(){
   if(r.url && HELP_URL && navigator.onLine){
     $("c2Res").textContent = "Leggo l'allenamento da Concept2…";
     try{ const j = await (await fetch(HELP_URL + "?codice=" + encodeURIComponent(TEAM_CODE) + "&azione=c2&url=" + encodeURIComponent(r.url))).json();
-      if(j.ok){ const r2 = c2ParseText([j.descrizione, j.titolo, j.testo].join(" | ")); r = Object.assign({}, r2, r); if(!r.spm && r2.spm) r.spm = r2.spm; if(!r.hr && r2.hr) r.hr = r2.hr; window.__c2last = j; }
+      if(j.ok){ const r2 = c2ParseText([j.testo, j.descrizione, j.titolo].join(" | ")); r = Object.assign({}, r, r2, { url: r.url }); }   // la pagina Concept2 vale più del testo incollato
       else more = " (Concept2 non ha risposto: " + j.errore + ")"; }catch(e){ more = " (Concept2 non raggiungibile)"; }
-  }
+  } else if(r.url && !HELP_URL && r.spm == null) more = " Colpi e FC sono solo nella pagina del link: apri il link, copia tutta la pagina e incollala qui.";
   if(!r.time && !r.dist){ $("c2Res").textContent = "Non ho trovato tempo o metri nel testo incollato." + more; return; }
-  $("wType").value = "Remoergometro"; if(r.time) $("wTime").value = fmt(r.time); if(r.dist) $("wDist").value = r.dist; if(r.spm) $("wSpm").value = r.spm; if(r.hr) $("wHrEnd").value = r.hr;
-  if(r.url && !$("wNote").value.includes(r.url)) $("wNote").value = ($("wNote").value ? $("wNote").value + " " : "") + "Concept2: " + r.url;
+  $("wType").value = "Remoergometro"; if(r.date) $("wDate").value = r.date; if(r.time) $("wTime").value = fmt(r.time); if(r.dist) $("wDist").value = r.dist; if(r.spm) $("wSpm").value = r.spm; if(r.hr) $("wHrEnd").value = r.hr;
+  const add = [r.hrAvg ? "FC media " + r.hrAvg + " (Concept2)" : "", r.url && !$("wNote").value.includes(r.url) ? "Concept2: " + r.url : ""].filter(x => x && !$("wNote").value.includes(x)).join(" · ");
+  if(add) $("wNote").value = ($("wNote").value ? $("wNote").value + " · " : "") + add;
   updateWoLive(); syncLabelField();
-  const found = [r.dist ? r.dist.toLocaleString("it-IT") + " m" : null, r.time ? fmt(r.time) : null, r.spm ? r.spm + " colpi" : null, r.hr ? "FC " + r.hr : null].filter(Boolean).join(" · ");
-  $("c2Res").textContent = "Inseriti: " + found + ". Controlla e completa (FC dopo 3') prima di salvare." + more;
+  const found = [r.date ? fmtDate(r.date) : null, r.dist ? r.dist.toLocaleString("it-IT") + " m" : null, r.time ? fmt(r.time) : null, r.spm ? r.spm + " colpi" : null, r.hrAvg ? "FC media " + r.hrAvg + " (nelle note)" : r.hr ? "FC " + r.hr : null].filter(Boolean).join(" · ");
+  $("c2Res").textContent = "Inseriti: " + found + ". Completa FC a fine lavoro e dopo 3' prima di salvare." + more;
 }
 $("c2Btn").addEventListener("click", c2Import);
 
