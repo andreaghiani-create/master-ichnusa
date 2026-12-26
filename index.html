@@ -361,6 +361,51 @@ details.day>summary{align-items:center}
 .trk-tab th{font:700 11px var(--body);text-transform:uppercase;color:var(--muted)}
 .trk-tab td:first-child,.trk-tab th:first-child{text-align:left}
 .trk-badge{display:inline-block;font:700 10px var(--body);text-transform:uppercase;letter-spacing:.04em;background:var(--gold);color:#1A1442;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+/* ===== v3.0 ===== */
+.tool-row{display:flex;gap:8px;margin:0 0 10px}
+.tool-row .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0}
+.live-open svg{width:22px;height:22px;fill:currentColor}
+/* timer */
+.tmr .tm-presets{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.tmr .tm-presets button{background:#1B1740;color:#F3F1FF;border:1.5px solid #4A4380;border-radius:12px;padding:10px 12px;text-align:left;font:600 15px var(--body)}
+.tmr .tm-presets button small{display:block;color:#C3BDE3;font-weight:500;font-size:12px;margin-top:2px}
+.tmr .tm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tmr .tm-grid label{color:#C3BDE3;font-size:13px}
+.tmr .tm-grid .full{grid-column:1/3}
+.tmr .tm-grid input{background:#100D2A;color:#F3F1FF;border:1.5px solid #7D75B8;font:700 22px var(--mono);text-align:center}
+.tmr #tmRun:not([hidden]){display:flex;flex-direction:column;gap:8px;flex:1}
+.tm-phase{flex:1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:#1B1740;border:2px solid #4A4380;transition:background .2s}
+.tm-phase small{font:800 clamp(24px,8vw,40px) var(--display);letter-spacing:.08em}
+.tm-phase b{font:700 clamp(96px,34vw,200px)/1 var(--mono);font-variant-numeric:tabular-nums}
+.tm-phase i{font:600 18px var(--body);font-style:normal;color:#C3BDE3}
+.tm-phase.work{background:#0E5A2E;border-color:#3DDC84}
+.tm-phase.rest{background:#14306B;border-color:#6EA8FF}
+.tm-phase.setrest{background:#4A3A05;border-color:#EEE341}
+.tm-phase.done{background:#1B1740}
+.tmr .ctl .btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;white-space:nowrap}
+.tmr #tmRun .ctl .btn.pause{flex:1.3 1 0}
+#tmr .ctl .btn{font-size:19px!important;gap:6px}
+/* guida */
+.intro{position:fixed;inset:0;z-index:70;background:rgba(10,7,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.intro[hidden]{display:none}
+.intro .pane{background:var(--surface);color:var(--ink);border-radius:18px;max-width:440px;width:100%;padding:18px;border-top:4px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.intro h3{margin:0 0 6px;font:600 24px var(--display);text-transform:uppercase;color:var(--accent)}
+.intro p,.intro li{font-size:15px;line-height:1.45}
+.intro ol{padding-left:20px;margin:6px 0}
+.intro-dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.intro-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.intro-dots i.on{background:var(--accent)}
+.intro .row{display:flex}
+.intro .row .btn{flex:1}
+/* import Concept2 */
+.c2box textarea{min-height:64px}
+.c2res{font-size:13px;color:var(--muted);margin-top:6px}
+/* tracce in Squadra */
+.trk-open{margin-top:6px}
+.trk-remote{grid-column:1/-1;width:100%}
+.rw .trk-open{grid-column:1/-1;justify-self:start;margin-top:6px}
+.live .ap{font:700 13px var(--body);border-radius:999px;padding:3px 10px;background:#EEE341;color:#1A1442}
+.live .tog{background:transparent;border:1.5px solid #7D75B8;color:#F3F1FF;border-radius:999px;padding:4px 10px;font:600 12px var(--body)}
 </style>
 </head>
 <body>
@@ -430,7 +475,13 @@ details.day>summary{align-items:center}
     </form>
 
     <form id="fw" class="view" autocomplete="off" novalidate hidden>
-      <button type="button" class="btn live-open" id="liveOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l-2 3H5zM12 3l5 11H7z"/></svg>Uscita in barca dal vivo</button>
+      <div class="tool-row">
+        <button type="button" class="btn live-open" id="liveOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18l-2 3H5zM12 3l5 11H7z"/></svg>Uscita in barca</button>
+        <button type="button" class="btn ghost" id="tmOpen"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:22px;height:22px;fill:currentColor"><path d="M9 1h6v2H9zm10.03 6.39 1.42-1.42-1.41-1.41-1.42 1.42A8.96 8.96 0 0 0 12 4a9 9 0 1 0 9 9c0-2.12-.74-4.07-1.97-5.61zM13 14h-2V8h2z"/></svg>Timer</button>
+      </div>
+      <details class="c2box fold" data-k="c2" style="margin:0 0 10px"><summary style="padding:10px 12px"><span class="t">Importa da ErgData / Concept2<small>incolla il link o il testo condiviso</small></span></summary><div class="body" style="padding:0 12px 12px">
+        <label>Link o testo dell'allenamento<textarea id="c2Text" placeholder="https://log.concept2.com/share/…  oppure il testo condiviso da ErgData"></textarea></label>
+        <button type="button" class="btn ghost small" id="c2Btn">Compila i campi</button><p class="c2res" id="c2Res"></p></div></details>
       <div class="card">
         <h2 id="woTitle">Nuovo allenamento</h2>
         <p class="hint">Registra il lavoro svolto: tempo, FC a fine lavoro e dopo 3'.</p>
@@ -494,6 +545,34 @@ details.day>summary{align-items:center}
     </div>
     <div id="lvSum" hidden></div>
   </div>
+  <div class="live tmr" id="tmr" hidden aria-label="Timer a intervalli">
+    <div class="bar"><span><b>Timer a intervalli</b></span><span id="tmState">Pronto</span><span></span></div>
+    <div id="tmSetup">
+      <div class="tm-presets" id="tmPresets"></div>
+      <div class="tm-grid">
+        <label>Lavoro (secondi)<input class="num" id="tmWork" inputmode="numeric" value="20"></label>
+        <label>Recupero (secondi)<input class="num" id="tmRest" inputmode="numeric" value="10"></label>
+        <label>Ripetizioni per serie<input class="num" id="tmReps" inputmode="numeric" value="8"></label>
+        <label>Serie<input class="num" id="tmSets" inputmode="numeric" value="1"></label>
+        <label class="full">Pausa tra le serie (secondi)<input class="num" id="tmSetRest" inputmode="numeric" value="0"></label>
+      </div>
+      <p class="msg" id="tmTot"></p>
+      <p class="msg">Suoni: su iPhone togli il silenzioso (interruttore laterale) per sentire i bip.</p>
+      <div class="ctl"><button type="button" class="btn sec" data-tm="close">Chiudi</button><button type="button" class="btn go" data-tm="start">▶ Avvia</button></div>
+    </div>
+    <div id="tmRun" hidden>
+      <div class="tm-phase" id="tmPhase"><small id="tmPhaseL">LAVORO</small><b id="tmClock">0:20</b><i id="tmCount">Ripetizione 1 di 8</i></div>
+      <div class="mini3"><div><small>Ripetizione</small><b id="tmRep">1/8</b></div><div><small>Serie</small><b id="tmSet">1/1</b></div><div><small>Totale</small><b id="tmElapsed">0:00</b></div></div>
+      <div class="ctl"><button type="button" class="btn pause" data-tm="pause">❚❚ Pausa</button><button type="button" class="btn sec" data-tm="skip">Salta ›</button><button type="button" class="btn stop" data-tm="stop">■ Fine</button></div>
+    </div>
+  </div>
+  <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
+    <div class="pane">
+      <div id="introBody"></div>
+      <div class="intro-dots" id="introDots"></div>
+      <div class="row" style="gap:8px"><button type="button" class="btn ghost" id="introSkip">Salta</button><button type="button" class="btn" id="introNext">Avanti ›</button></div>
+    </div>
+  </div>
 
   <div class="sheet" id="musicSheet" hidden role="dialog" aria-modal="true" aria-labelledby="musicTitle">
     <div class="pane">
@@ -535,6 +614,17 @@ details.day>summary{align-items:center}
       <label style="margin-top:12px">Importa da CSV esportato<input type="file" id="importFile" accept=".csv,text/csv"></label>
     </div>
     <div class="card">
+      <h2>Ripristina dal foglio</h2>
+      <p class="hint">Telefono nuovo o dati cancellati? Riporta qui i tuoi test e allenamenti già inviati al foglio della squadra (serve il tuo nome qui sopra).</p>
+      <button class="btn ghost" type="button" id="restoreBtn">Ripristina i miei dati dal foglio</button>
+      <p class="hint" id="restoreRes" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Guida</h2>
+      <p class="hint">Come installare l'app e cosa fa ogni sezione.</p>
+      <button class="btn ghost" type="button" id="introOpen">Apri la guida rapida</button>
+    </div>
+    <div class="card">
       <h2>Cancella dati</h2>
       <p class="hint">Elimina da questo telefono profilo, test, allenamenti e data dell'ultimo backup. Utile dopo una prova. Non si può annullare.</p>
       <button class="btn ghost" type="button" id="wipeBtn">Cancella tutti i dati</button>
@@ -559,7 +649,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.9 · 26 dicembre 2026";
+const APP_VERSION = "3.0 · 26 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -589,7 +679,7 @@ const fmtDate = d => d ? new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day
 function lsLoad(){ try{ const o = JSON.parse(localStorage.getItem(LS)||"{}"); sessions = o.sessions||[]; profile = o.profile||{}; workouts = o.workouts||[]; others = o.others||[]; delq = o.delq||[]; }catch(e){} }
 function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify({sessions, profile, workouts, others, delq})); return true; }catch(e){ return false; } }
 async function saveWorkout(rec){ const i = workouts.findIndex(x=>x.id===rec.id); if(i>=0){ rec.sentAt = workouts[i].sentAt; workouts[i]=rec; } else workouts.push(rec); if(!lsSave()) throw {code:"storage"}; renderAll(); syncAll(); }
-async function deleteWorkout(id){ delTrack(id); queueDelete("workout", workouts.find(x=>x.id===id)); workouts = workouts.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
+async function deleteWorkout(id){ if(loadTracks()[id]) trkDeleteRemote(id); delTrack(id); queueDelete("workout", workouts.find(x=>x.id===id)); workouts = workouts.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
 async function saveSession(rec){ const i = sessions.findIndex(x=>x.id===rec.id); if(i>=0){ rec.sentAt = sessions[i].sentAt; sessions[i]=rec; } else sessions.push(rec); if(!lsSave()) throw {code:"storage"}; renderAll(); syncAll(); }
 async function deleteSession(id){ queueDelete("test", sessions.find(x=>x.id===id)); sessions = sessions.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
 async function saveProfile(p){
@@ -663,6 +753,10 @@ setTimeout(renderMusicPref, 0);
 const LV = { on:false, paused:false, startWall:0, accMs:0, resumeAt:0, dist:0, last:null, fixes:[], speeds:[], splits:[], nextSplit:500,
   splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hr:null, hrAll:[], watch:null, timer:null, wake:null, bt:null, raw:{gps:[],spm:[]} };
 const R_EARTH = 6371000;
+// opzioni dell'uscita: finestra di media del passo (5 s = più reattivo, 10 s = più stabile) e pausa automatica
+const LVOPT = (() => { let o = {}; try{ o = JSON.parse(localStorage.getItem(LS+".lvopt") || "{}"); }catch(e){} return { win: o.win === 5 ? 5 : 10, auto: o.auto !== false }; })();
+function lvOptSave(){ try{ localStorage.setItem(LS+".lvopt", JSON.stringify(LVOPT)); }catch(e){} }
+const AP_STOP = 0.8, AP_GO = 1.2, AP_STOP_MS = 5000, AP_GO_MS = 3000;   // m/s e millisecondi
 function haversine(a, b){ const r = x => x*Math.PI/180; const dLat = r(b.lat-a.lat), dLon = r(b.lon-a.lon);
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2; return 2*R_EARTH*Math.asin(Math.sqrt(h)); }
 const lvMs = () => LV.accMs + (LV.on && !LV.paused ? Date.now() - LV.resumeAt : 0);
@@ -676,6 +770,10 @@ function lvOnFix(p){
   const c = p.coords, now = Date.now(); lvGpsStatus(c.accuracy);
   if(/GPS in attesa|Posizione non autorizzata/.test($("lvMsg").textContent)) $("lvMsg").textContent = LV.on ? "Per finire: tieni premuto ■ Fine, oppure tocca ■ Fine e poi «Sì, termina»." : "GPS pronto: premi ▶ Avvia.";
   const fix = { lat:c.latitude, lon:c.longitude, acc:c.accuracy, sp: (c.speed != null && c.speed >= 0) ? c.speed : null, t: now };
+  if(c.accuracy <= 25){ const pr = LV.prevRaw; let vi = fix.sp;
+    if(vi == null && pr && now > pr.t){ const dd = haversine(pr, fix), dts = (now - pr.t)/1000; vi = dd/dts < 8 ? dd/dts : null; }
+    if(vi != null){ LV.vNow = (LV.vNow || []).filter(x => now - x.t <= 8000); LV.vNow.push({ t: now, v: vi, lat: fix.lat, lon: fix.lon }); }
+    LV.prevRaw = fix; }
   if(!LV.on || LV.paused){ LV.last = fix; return; }
   LV.raw.gps.push([now - LV.startWall, +fix.lat.toFixed(6), +fix.lon.toFixed(6), Math.round(fix.acc), fix.sp == null ? null : +fix.sp.toFixed(2)]);
   if(c.accuracy > 35){ return; }                                   // fix troppo impreciso: non conta
@@ -764,7 +862,7 @@ document.addEventListener("visibilitychange", () => { if(document.visibilityStat
 /* --- ciclo di aggiornamento (1 al secondo) --- */
 function lvTick(){
   const ms = lvMs(); $("lvTime").textContent = fmtClock(ms); $("lvDist").textContent = Math.round(LV.dist).toLocaleString("it-IT");
-  const vs = LV.speeds.filter(s => Date.now() - s.t <= 10000), v = vs.length ? vs.reduce((a,b)=>a+b.v,0)/vs.length : 0;
+  const vs = LV.speeds.filter(s => Date.now() - s.t <= LVOPT.win*1000), v = vs.length ? vs.reduce((a,b)=>a+b.v,0)/vs.length : 0;
   $("lvPace").textContent = v > 0.5 ? fmtPace(500/v) : "–:––"; $("lvKmh").textContent = v > 0.2 ? (v*3.6).toFixed(1).replace(".",",") : "–";
   $("lvAvg").textContent = LV.dist > 50 ? fmtPace(ms/1000/LV.dist*500) : "–";
   if(LV.on && !LV.paused){
@@ -779,7 +877,29 @@ function lvTick(){
   if(LV.bt){ $("lvHrL").textContent = "FC bpm"; $("lvLast").textContent = LV.hr || "–"; }
   else { const s = LV.splits[LV.splits.length-1]; $("lvLast").textContent = s ? fmtPace(s.sec) : "–"; }
   if(LV.on && Math.round(ms/1000) % 5 === 0) lvSave();
+  lvAutoPause();
 }
+// A4 · pausa automatica: barca ferma (< 0,8 m/s per 5") → pausa, il tempo da fermo non conta; riparte da sola sopra 1,2 m/s per 3"
+function lvAutoPause(){
+  if(!LV.on || !LVOPT.auto) return; const now = Date.now(), buf = LV.vNow || [];
+  if(!LV.paused){
+    const rec = buf.filter(x => now - x.t <= AP_STOP_MS);
+    if(LV.dist > 50 && now - LV.resumeAt > 8000 && rec.length >= 2 && now - rec[0].t >= AP_STOP_MS - 1500 && rec.every(x => x.v < AP_STOP)){
+      const firstSlow = rec[0].t, cut = Math.min(now - firstSlow, now - LV.resumeAt);
+      LV.accMs = Math.max(LV.splitStartMs, lvMs() - cut); LV.paused = true; LV.autoP = true; LV.speeds = [];
+      lvCtl(); lvTick(); lvBeep(false);
+    }
+  } else if(LV.autoP){
+    const rec = buf.filter(x => now - x.t <= AP_GO_MS);
+    if(rec.length >= 2 && now - rec[0].t >= AP_GO_MS - 1500 && rec.every(x => x.v > AP_GO)){
+      // la ripartenza è avvenuta qualche secondo fa: recupero tempo e metri dei secondi usati per riconoscerla
+      const i0 = buf.indexOf(rec[0]), base = i0 > 0 ? buf[i0-1] : rec[0]; let add = 0;
+      for(let k = Math.max(1, i0); k < buf.length; k++){ const d = haversine(buf[k-1], buf[k]); if(d < 40) add += d; }
+      lvResume(); LV.resumeAt = Math.max(base.t, now - 6000); LV.dist += add; LV.nextSplit = Math.max(LV.nextSplit, 500); lvBeep(true);
+    }
+  }
+}
+function lvBeep(up){ try{ TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); tmBeep(up ? 1320 : 660, 250); setTimeout(() => tmBeep(up ? 1760 : 440, 300), 280); }catch(e){} try{ navigator.vibrate && navigator.vibrate(up ? [150] : [150,100,150]); }catch(e){} }
 function lvSave(){ try{ localStorage.setItem(LS+".live", JSON.stringify({ when: LV.startWall, ms: lvMs(), dist: LV.dist, strokes: LV.strokes, spmS: LV.spmS, splits: LV.splits, hrAll: LV.hrAll.slice(-1), hrLast: LV.hr, track: LV.track, done:false })); }catch(e){} }
 
 /* --- comandi --- */
@@ -787,22 +907,25 @@ function lvCtl(){
   const c = $("lvCtl"); const bt = ("bluetooth" in navigator) && !LV.bt ? `<button type="button" class="btn sec" data-lv="hr">♥ Collega fascia</button>` : "";
   let saved = null; try{ saved = JSON.parse(localStorage.getItem(LS+".live") || "null"); }catch(e){}
   const rec = !LV.on && saved && !saved.done && saved.ms > 60000 ? `<button type="button" class="btn sec" data-lv="recover">Recupera uscita interrotta (${new Date(saved.when).toLocaleDateString("it-IT")}, ${Math.round(saved.dist)} m)</button>` : "";
-  if(!LV.on) c.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;width:100%">${rec}<div style="display:flex;gap:8px"><button type="button" class="btn sec" data-lv="close">Chiudi</button>${bt}<button type="button" class="btn go" data-lv="start">▶ Avvia</button></div></div>`;
+  const opts = `<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button type="button" class="tog" data-lv="win">Passo: media ${LVOPT.win} s ${LVOPT.win === 5 ? "(più reattivo)" : "(più stabile)"}</button><button type="button" class="tog" data-lv="auto">Pausa automatica: ${LVOPT.auto ? "sì" : "no"}</button></div>`;
+  if(!LV.on) c.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;width:100%">${opts}${rec}<div style="display:flex;gap:8px"><button type="button" class="btn sec" data-lv="close">Chiudi</button>${bt}<button type="button" class="btn go" data-lv="start">▶ Avvia</button></div></div>`;
   else if(LV.paused) c.innerHTML = `<button type="button" class="btn go" data-lv="resume">▶ Riprendi</button><button type="button" class="btn stop" data-lv="stop"><span class="fill"></span>■ Fine</button>`;
   else c.innerHTML = `${bt}<button type="button" class="btn pause" data-lv="pause">❚❚ Pausa</button><button type="button" class="btn stop" data-lv="stop"><span class="fill"></span>■ Fine</button>`;
-  $("lvState").innerHTML = !LV.on ? "Pronto" : LV.paused ? "In pausa" : `<span class="dot rec"></span><b>REC</b>`;
-  if(LV.on) $("lvMsg").textContent = "Per finire: tieni premuto ■ Fine, oppure tocca ■ Fine e poi «Sì, termina».";
+  $("lvState").innerHTML = !LV.on ? "Pronto" : LV.paused ? (LV.autoP ? `<span class="ap">PAUSA AUTO</span>` : "In pausa") : `<span class="dot rec"></span><b>REC</b>`;
+  $("lvPaceSub").textContent = `media degli ultimi ${LVOPT.win} secondi`;
+  if(LV.on) $("lvMsg").textContent = LV.paused && LV.autoP ? "Barca ferma: tempo fermo. Riparte da solo quando riprendi a vogare." : "Per finire: tieni premuto ■ Fine, oppure tocca ■ Fine e poi «Sì, termina».";
 }
 async function lvStart(){
   if(typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
     try{ const r = await DeviceMotionEvent.requestPermission(); if(r !== "granted") $("lvMsg").textContent = "Senza il permesso Movimento non posso contare i colpi."; }catch(e){}
   }
-  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[]}, track:[] });
+  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[]}, track:[], autoP:false, vNow:[] });
+  try{ TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); }catch(e){}
   if(LV.last) LV.last.t = Date.now();
   window.addEventListener("devicemotion", lvOnMotion); lvWake(); lvCtl(); lvSave();
 }
-function lvPause(){ LV.accMs = lvMs(); LV.paused = true; lvCtl(); lvTick(); }
-function lvResume(){ LV.paused = false; LV.resumeAt = Date.now(); if(LV.last) LV.last.t = Date.now(); LV.speeds = []; lvCtl(); }
+function lvPause(){ LV.accMs = lvMs(); LV.paused = true; LV.autoP = false; lvCtl(); lvTick(); }
+function lvResume(){ LV.paused = false; LV.autoP = false; LV.resumeAt = Date.now(); if(LV.last) LV.last.t = Date.now(); LV.speeds = []; lvCtl(); }
 function lvStop(){
   LV.accMs = lvMs(); LV.on = false; LV.paused = false; window.removeEventListener("devicemotion", lvOnMotion);
   const ms = LV.accMs, rest = LV.dist - (LV.nextSplit - 500);
@@ -861,6 +984,8 @@ function lvClose(){
 $("live").addEventListener("click", e => { const b = e.target.closest("[data-lv]"); if(!b) return; const a = b.dataset.lv;
   if(a === "start") lvStart(); else if(a === "pause") lvPause(); else if(a === "resume") lvResume(); else if(a === "close") lvClose();
   else if(a === "hr") lvConnectHr();
+  else if(a === "win"){ LVOPT.win = LVOPT.win === 10 ? 5 : 10; lvOptSave(); lvCtl(); }
+  else if(a === "auto"){ LVOPT.auto = !LVOPT.auto; lvOptSave(); lvCtl(); }
   else if(a === "recover"){ let sv = null; try{ sv = JSON.parse(localStorage.getItem(LS+".live")); }catch(err){} if(sv) lvShowSummary({ date: new Date(sv.when).toISOString().slice(0,10), sec: sv.ms/1000, dist: Math.round(sv.dist), spm: sv.spmS > 20 ? Math.round(sv.strokes/(sv.spmS/60)) : null, hrEnd: sv.hrLast || null, hrAvg: null, splits: sv.splits || [], raw: {gps:[],spm:[]}, track: sv.track || [] }); } else if(a === "use") lvUse(); else if(a === "export") lvExport();
   else if(a === "discard"){ if(confirmDiscard()) { LV.result = null; try{ localStorage.removeItem(LS+".live"); }catch(err){} lvClose(); } } });
 let lvDiscardArmed = 0;
@@ -917,8 +1042,9 @@ function trkSvgPath(tr){
   const a = P[0], z = P[P.length-1];
   return `<svg viewBox="0 0 ${W} ${H}" class="trk-svg" aria-label="Percorso"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(a[2]*k)}" cy="${Y(a[1])}" r="6" fill="#3DDC84" stroke="#fff" stroke-width="2"/><circle cx="${X(z[2]*k)}" cy="${Y(z[1])}" r="6" fill="#FF5A5A" stroke="#fff" stroke-width="2"/></svg>`;
 }
-function trkHTML(w){
-  const t = loadTracks()[w.id]; if(!t || !t.track || t.track.length < 2) return "";
+function trkHTML(w){ return trkHTMLFrom(w, loadTracks()[w.id]); }
+function trkHTMLFrom(w, t){
+  if(!t || !t.track || t.track.length < 2) return "";
   const tr = t.track, km = p => p[3]/1000;
   const pace = tr.map(p => ({ x: km(p), y: p[4] > 0.8 ? 500/p[4] : null }));
   const spm = tr.map(p => ({ x: km(p), y: p[5] }));
@@ -950,8 +1076,8 @@ function loadLeaflet(){
   return leafletP;
 }
 function initTrackMaps(){
-  document.querySelectorAll("details.fold[open] .trk-map[data-map]:not([data-done])").forEach(el => {
-    const t = loadTracks()[el.dataset.map]; if(!t || !navigator.onLine) return;
+  document.querySelectorAll("details.fold[open] .trk-map[data-map]:not([data-done]), .trk-remote .trk-map[data-map]:not([data-done])").forEach(el => {
+    const t = loadTracks()[el.dataset.map] || (window.__trkCache || {})[el.dataset.map]; if(!t || !navigator.onLine) return;
     loadLeaflet().then(L => {
       if(!el.isConnected || el.dataset.done) return; el.dataset.done = "1";
       const pts = t.track.filter(p => p[1] != null).map(p => [p[1], p[2]]); if(pts.length < 2) return;
@@ -1567,6 +1693,8 @@ $("v-prog").addEventListener("click", e => { const b = e.target.closest("button[
 
 /* ---------- condivisione con la squadra (foglio Google) ---------- */
 const TEAM_URL = "https://script.google.com/macros/s/AKfycby5Tk7KHmU9jt-ag9BoPX_3ywTzVMggRdiyEc-T28z9R0pHfPQNYVZ8iCDixkSSCw70/exec";               // URL dell'app web dello script nel foglio: finché è vuoto la Squadra mostra dati di esempio
+// URL dell'app web "Master Ichnusa – Servizi" (Concept2 + tracce condivise): finché è vuoto quelle funzioni restano solo sul telefono
+const HELP_URL = "";
 const TEAM_CODE = "ichnusa1891";   // deve essere uguale a CODICE_SQUADRA nello script
 let delq = [], syncing = false;
 const isSent = r => r.sentAt && (!r.updatedAt || r.sentAt >= r.updatedAt);
@@ -1592,6 +1720,7 @@ async function syncAll(manual){
   if(!navigator.onLine){ if(manual) toast("Sei offline: i dati partono appena torna la rete"); return; }
   syncing = true; let sent = 0, failed = 0;
   try{
+    syncTracks();
     for(const d of delq.slice()){ try{ await postTeam({azione:"elimina", tipo:d.tipo, id:d.id}); delq = delq.filter(x=>x!==d); lsSave(); sent++; }catch(e){ failed++; } }
     for(const [kind, r, athlete] of pendingList()){
       try{ const stamp = new Date().toISOString(); await postTeam({azione:"salva", tipo:kind, dati:payload(kind, r, athlete)}); r.sentAt = stamp; if(!r.updatedAt) r.updatedAt = stamp; lsSave(); sent++; }
@@ -1699,7 +1828,7 @@ function renderTeam(){
   const banner = teamCache.data.example ? `<div class="banner" style="margin:0">Anteprima con <b>dati di esempio</b>: nomi e valori sono inventati. I tuoi dati e quelli inseriti per altri compaiono insieme agli esempi.</div>`
     : `<div class="row" style="justify-content:space-between;align-items:center"><span class="hint" style="margin:0">Aggiornato alle ${new Date(teamCache.data.updated||Date.now()).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</span><button class="btn small ghost" data-t="reload">Aggiorna</button></div>`;
   const seg = `<div class="seg three" id="teamSeg"><button type="button" data-tm="ath" aria-pressed="${teamMode==="ath"}">Atleti</button><button type="button" data-tm="ref" aria-pressed="${teamMode==="ref"}">Allenam.</button><button type="button" data-tm="test" aria-pressed="${teamMode==="test"}">Test</button></div>`;
-  if(teamSel){ v.innerHTML = athleteDetail(teamSel, all); return; }
+  if(teamSel){ v.innerHTML = athleteDetail(teamSel, all); markTeamTracks(); return; }
   v.innerHTML = banner + seg + (teamMode==="ath" ? athleteList(all) : teamMode==="test" ? byTest(all) : byWorkout(all));
 }
 function athleteList(all){
@@ -1725,14 +1854,27 @@ function athleteDetail(n, all){
   const ws = all.workouts.filter(w=>w.athlete===n).sort((a,b)=>a.date<b.date?1:-1);
   const ts = all.tests.filter(t=>t.athlete===n).sort((a,b)=>a.date<b.date?1:-1);
   const wp = woPts(ws);
-  const list = ws.map(w => { const sp = woSplit(w); return `<div class="rw"><span class="rk"></span><span class="nm">${esc(w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : (w.label||w.type))}${w.mine&&w.by!==undefined?`<span class="mine">inserito da te</span>`:""}</span><span class="pc">${sp?fmt(sp):(w.time?fmt(w.time):"–")}</span>
+  const list = ws.map(w => { const sp = woSplit(w); const wids = (w.ids && w.ids.length ? w.ids : [w.id]).join(",");
+    return `<div class="rw"${w.type==="Barca"?` data-wid="${esc(wids)}" data-w="${esc(JSON.stringify({id:w.id,time:w.time,dist:w.dist}))}"`:""}><span class="rk"></span><span class="nm">${esc(w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : (w.label||w.type))}${w.mine&&w.by!==undefined?`<span class="mine">inserito da te</span>`:""}</span><span class="pc">${sp?fmt(sp):(w.time?fmt(w.time):"–")}</span>
       <span class="sub">${fmtDate(w.date)} · ${esc(w.type||"")}${w.dist?" · "+w.dist.toLocaleString("it-IT")+" m":""}${w.time?" · "+fmt(w.time):""} · FC ${w.hrEnd??"–"} → ${w.hrRec??"–"}${w.hrEnd!=null&&w.hrRec!=null?" (−"+(w.hrEnd-w.hrRec)+")":""}</span></div>`; }).join("");
   const tl = ts.map(t => `<div class="rw"><span class="rk"></span><span class="nm">${esc(testName(t))}</span><span class="pc">${t.t3000?fmt(t.t3000/6):"–"}</span><span class="sub">${fmtDate(t.date)}${t.by?" · inserito da "+esc(t.by):""}</span>${testBlock(t)}</div>`).join("");
   return `<button type="button" class="back" data-t="back">‹ Squadra</button>
     <div class="card"><h2>${esc(n)}</h2><p class="hint" style="margin:0">${ws.length} allenamenti · ${ts.length} test</p></div>
     ${chart(WO_SPLIT, wp.erg.slice())}${chart(WO_REC, wp.rec.slice())}
+    ${testTrend(ts)}
     <div class="card"><h2>Allenamenti</h2><p class="hint">Il numero a destra è il passo /500</p><div class="rows">${list || "<p class='hint'>Nessun allenamento.</p>"}</div></div>
     <div class="card"><h2>Test</h2><p class="hint">A destra il passo /500 sul 3000</p><div class="rows">${tl || "<p class='hint'>Nessun test.</p>"}</div></div>`;
+}
+// C3 · andamento dei test nel tempo (dal più vecchio al più recente)
+function testTrend(ts){
+  const asc = ts.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const pick = (m, get) => { const pts = asc.map(t => ({d:t.date, v:get(t)})).filter(p => p.v != null && p.v !== "" && isFinite(p.v)); return pts.length >= 2 ? chart(m, pts) : ""; };
+  const out = pick({n:"Test · 3000 m passo /500", time:true, lower:true}, t => t.t3000 ? t.t3000/6 : null)
+    + pick({n:"Test · 500 m tempo", time:true, lower:true}, t => t.t500)
+    + pick({n:"Test · spinte a terra", time:false, lower:false}, t => t.pushups)
+    + pick({n:"Test · addominali", time:false, lower:false}, t => t.abs)
+    + pick({n:"Test · accosciate in 5'", time:false, lower:false}, t => t.squats);
+  return out ? `<h3 class="sec-t" style="margin:14px 2px 6px;font:600 18px var(--display);text-transform:uppercase;color:var(--accent)">Test nel tempo</h3>${out}` : "";
 }
 function testBlock(t){
   const v = x => x==null||x==="" ? "–" : x;
@@ -1790,6 +1932,181 @@ $("wipeYes").addEventListener("click", () => {
   try{ localStorage.removeItem(LS+".tracks"); localStorage.removeItem(LS+".live"); }catch(e){}
   resetForm(); resetWoForm(); renderAll(); toast("Dati cancellati");
 });
+/* ===================== v3.0 ===================== */
+
+/* ---------- A3 · timer a intervalli con bip ---------- */
+const TM_PRESETS = [
+  { n:"Tabata elastici", d:"20\" lavoro · 10\" recupero × 8, per 10 esercizi, 2' tra un esercizio e l'altro", w:20, r:10, reps:8, sets:10, sr:120 },
+  { n:"Isometria a corpo libero", d:"30\" lavoro · 15\" recupero × 7 esercizi, 5 circuiti", w:30, r:15, reps:7, sets:5, sr:0 },
+  { n:"Volate al remoergometro", d:"1' lavoro · 1' recupero × 10", w:60, r:60, reps:10, sets:1, sr:0 },
+  { n:"Fartlek 1' / 1'", d:"1' lavoro · 1' recupero × 2 per blocco, 7 blocchi", w:60, r:60, reps:2, sets:7, sr:0 },
+  { n:"3' a colpi crescenti", d:"3' di lavoro · 1' recupero × 3", w:180, r:60, reps:3, sets:1, sr:0 }
+];
+const TM = { on:false, paused:false, plan:[], i:0, left:0, last:0, total:0, timer:null, ac:null };
+const tmNum = (id, def) => { const v = parseInt($(id).value, 10); return isFinite(v) && v >= 0 ? v : def; };
+function tmBuild(){
+  const w = tmNum("tmWork",20), r = tmNum("tmRest",10), reps = Math.max(1, tmNum("tmReps",8)), sets = Math.max(1, tmNum("tmSets",1)), sr = tmNum("tmSetRest",0);
+  const plan = [{ k:"ready", s:5, rep:1, set:1 }];
+  for(let s = 1; s <= sets; s++){
+    for(let k = 1; k <= reps; k++){ if(w) plan.push({ k:"work", s:w, rep:k, set:s }); if(r && k < reps) plan.push({ k:"rest", s:r, rep:k, set:s }); }
+    if(s < sets){ if(sr) plan.push({ k:"setrest", s:sr, rep:reps, set:s }); else if(r) plan.push({ k:"rest", s:r, rep:reps, set:s }); }
+  }
+  return { plan, reps, sets };
+}
+function tmTotal(){ const { plan } = tmBuild(); const t = plan.slice(1).reduce((a,p)=>a+p.s,0); $("tmTot").textContent = "Durata totale: " + fmtClock(t*1000); }
+function tmBeep(freq, ms){ try{ if(!TM.ac) return; const o = TM.ac.createOscillator(), g = TM.ac.createGain(); o.frequency.value = freq; o.type = "square";
+  g.gain.setValueAtTime(0.0001, TM.ac.currentTime); g.gain.exponentialRampToValueAtTime(0.5, TM.ac.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, TM.ac.currentTime + ms/1000);
+  o.connect(g).connect(TM.ac.destination); o.start(); o.stop(TM.ac.currentTime + ms/1000 + 0.05); }catch(e){} }
+function tmVib(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+const TM_LBL = { ready:"PRONTI", work:"LAVORO", rest:"RECUPERO", setrest:"PAUSA TRA LE SERIE", done:"FINITO" };
+function tmShow(){
+  const p = TM.plan[TM.i] || { k:"done", rep:TM.reps, set:TM.sets };
+  const ph = $("tmPhase"); ph.className = "tm-phase " + p.k; $("tmPhaseL").textContent = TM_LBL[p.k];
+  $("tmClock").textContent = p.k === "done" ? "✓" : fmtClock(Math.max(0, Math.ceil(TM.left))*1000);
+  const nxt = TM.plan[TM.i+1];
+  $("tmCount").textContent = p.k === "done" ? "Ottimo lavoro" : p.k === "ready" ? "Si parte tra poco" : nxt ? "Poi: " + TM_LBL[nxt.k].toLowerCase() + " " + fmtClock(nxt.s*1000) : "Ultima";
+  $("tmRep").textContent = `${p.rep}/${TM.reps}`; $("tmSet").textContent = `${p.set}/${TM.sets}`; $("tmElapsed").textContent = fmtClock(TM.total*1000);
+}
+function tmPhaseStart(){ const p = TM.plan[TM.i]; if(!p){ tmDone(); return; } TM.left = p.s;
+  if(p.k === "work"){ tmBeep(1320, 600); tmVib([300]); } else if(p.k !== "ready"){ tmBeep(660, 450); tmVib([120,80,120]); } tmShow(); }
+function tmTick(){
+  if(!TM.on || TM.paused) return; const now = performance.now(), dt = (now - TM.last)/1000; TM.last = now;
+  const before = Math.ceil(TM.left); TM.left -= dt; if(TM.plan[TM.i] && TM.plan[TM.i].k !== "ready") TM.total += dt;
+  const after = Math.ceil(TM.left); if(after !== before && after > 0 && after <= 3) tmBeep(880, 120);
+  if(TM.left <= 0){ TM.i++; tmPhaseStart(); } else tmShow();
+}
+function tmStart(){
+  const b = tmBuild(); Object.assign(TM, { on:true, paused:false, plan:b.plan, reps:b.reps, sets:b.sets, i:0, total:0, last:performance.now() });
+  try{ TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); }catch(e){}
+  try{ localStorage.setItem(LS+".timer", JSON.stringify({ w:$("tmWork").value, r:$("tmRest").value, reps:$("tmReps").value, sets:$("tmSets").value, sr:$("tmSetRest").value })); }catch(e){}
+  $("tmSetup").hidden = true; $("tmRun").hidden = false; $("tmState").innerHTML = '<span class="dot rec"></span><b>In corso</b>'; tmCtl();
+  clearInterval(TM.timer); TM.timer = setInterval(tmTick, 100); tmPhaseStart();
+}
+function tmDone(){ TM.on = false; clearInterval(TM.timer); TM.i = TM.plan.length; tmShow(); tmBeep(1320, 300); setTimeout(()=>tmBeep(1760, 600), 350); tmVib([300,100,300]); $("tmState").textContent = "Finito"; tmCtl(); }
+function tmCtl(){ const c = $("tmRun").querySelector(".ctl");
+  c.innerHTML = !TM.on ? `<button type="button" class="btn sec" data-tm="again">↺ Di nuovo</button><button type="button" class="btn go" data-tm="close">Chiudi</button>`
+    : TM.paused ? `<button type="button" class="btn go" data-tm="resume">▶ Riprendi</button><button type="button" class="btn stop" data-tm="stop">■ Fine</button>`
+    : `<button type="button" class="btn pause" data-tm="pause">❚❚ Pausa</button><button type="button" class="btn sec" data-tm="skip">Salta ›</button><button type="button" class="btn stop" data-tm="stop">■ Fine</button>`; }
+function tmOpen(){
+  $("tmr").hidden = false; $("tmSetup").hidden = false; $("tmRun").hidden = true; $("tmState").textContent = "Pronto";
+  try{ const s = JSON.parse(localStorage.getItem(LS+".timer") || "null"); if(s){ $("tmWork").value = s.w; $("tmRest").value = s.r; $("tmReps").value = s.reps; $("tmSets").value = s.sets; $("tmSetRest").value = s.sr; } }catch(e){}
+  $("tmPresets").innerHTML = TM_PRESETS.map((p,i) => `<button type="button" data-tmp="${i}">${esc(p.n)}<small>${esc(p.d)}</small></button>`).join("");
+  tmTotal(); lvWake();
+}
+function tmClose(){ TM.on = false; clearInterval(TM.timer); $("tmr").hidden = true; if($("live").hidden) lvSleepOk(); }
+let tmStopArmed = 0;
+$("tmr").addEventListener("click", e => {
+  const pr = e.target.closest("[data-tmp]"); if(pr){ const p = TM_PRESETS[+pr.dataset.tmp]; $("tmWork").value = p.w; $("tmRest").value = p.r; $("tmReps").value = p.reps; $("tmSets").value = p.sets; $("tmSetRest").value = p.sr; tmTotal(); return; }
+  const b = e.target.closest("[data-tm]"); if(!b) return; const a = b.dataset.tm;
+  if(a === "start") tmStart(); else if(a === "close") tmClose(); else if(a === "again"){ $("tmSetup").hidden = false; $("tmRun").hidden = true; $("tmState").textContent = "Pronto"; }
+  else if(a === "pause"){ TM.paused = true; tmCtl(); $("tmState").textContent = "In pausa"; }
+  else if(a === "resume"){ TM.paused = false; TM.last = performance.now(); tmCtl(); $("tmState").innerHTML = '<span class="dot rec"></span><b>In corso</b>'; }
+  else if(a === "skip"){ TM.i++; tmPhaseStart(); }
+  else if(a === "stop"){ if(Date.now() - tmStopArmed < 4000){ tmDone(); } else { tmStopArmed = Date.now(); b.textContent = "Sì, termina"; setTimeout(() => { if(TM.on && b.isConnected) b.textContent = "■ Fine"; }, 4000); } }
+});
+["tmWork","tmRest","tmReps","tmSets","tmSetRest"].forEach(id => $(id).addEventListener("input", tmTotal));
+$("tmOpen").addEventListener("click", tmOpen);
+
+/* ---------- B1 · importa da ErgData / Concept2 ---------- */
+function c2ParseText(t){
+  const out = {}; t = String(t || "");
+  for(const m of t.matchAll(/(^|[^\d\/.,:])(\d{1,3}(?:[.,]\d{3})+|\d{3,6})\s?(?:m|metri|meters)\b/gi)){ const v = parseInt(m[2].replace(/[.,]/g,""), 10); if(v >= 100 && v <= 100000){ out.dist = v; break; } }
+  for(const m of t.matchAll(/(^|[^\d:])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d))?/g)){
+    const after = t.slice(m.index + m[0].length); if(/^\d|^:/.test(after) || /^\s*\/\s*500/.test(after)) continue;   // non è un tempo intero (è un passo /500)
+    const h = m[2] ? parseInt(m[2],10) : 0, mi = parseInt(m[3],10), x = parseInt(m[4],10), d = m[5] ? parseInt(m[5],10) : 0;
+    if(x >= 60 || (m[2] && mi >= 60)) continue; const sec = h*3600 + mi*60 + x + d/10; if(sec >= 30){ out.time = sec; break; } }
+  const sp = t.match(/\b(\d{2})\s*(?:s\/m|spm|colpi)\b/i) || t.match(/(?:s\/m|spm|stroke rate|colpi)\D{0,12}(\d{2})\b/i); if(sp){ const v = parseInt(sp[1],10); if(v >= 10 && v <= 60) out.spm = v; }
+  const hr = t.match(/\b(\d{2,3})\s*bpm/i) || t.match(/(?:heart rate|\bhr\b|\bfc\b)\D{0,15}(\d{2,3})/i); if(hr){ const v = parseInt(hr[1],10); if(v > 60 && v < 220) out.hr = v; }
+  const link = t.match(/https:\/\/log\.concept2\.com\/share\/\d+\/\d+/); if(link) out.url = link[0];
+  return out;
+}
+async function c2Import(){
+  const raw = $("c2Text").value.trim(); if(!raw){ toast("Incolla il testo o il link condiviso da ErgData"); return; }
+  let r = c2ParseText(raw), more = "";
+  if(r.url && HELP_URL && navigator.onLine){
+    $("c2Res").textContent = "Leggo l'allenamento da Concept2…";
+    try{ const j = await (await fetch(HELP_URL + "?codice=" + encodeURIComponent(TEAM_CODE) + "&azione=c2&url=" + encodeURIComponent(r.url))).json();
+      if(j.ok){ const r2 = c2ParseText([j.descrizione, j.titolo, j.testo].join(" | ")); r = Object.assign({}, r2, r); if(!r.spm && r2.spm) r.spm = r2.spm; if(!r.hr && r2.hr) r.hr = r2.hr; window.__c2last = j; }
+      else more = " (Concept2 non ha risposto: " + j.errore + ")"; }catch(e){ more = " (Concept2 non raggiungibile)"; }
+  }
+  if(!r.time && !r.dist){ $("c2Res").textContent = "Non ho trovato tempo o metri nel testo incollato." + more; return; }
+  $("wType").value = "Remoergometro"; if(r.time) $("wTime").value = fmt(r.time); if(r.dist) $("wDist").value = r.dist; if(r.spm) $("wSpm").value = r.spm; if(r.hr) $("wHrEnd").value = r.hr;
+  if(r.url && !$("wNote").value.includes(r.url)) $("wNote").value = ($("wNote").value ? $("wNote").value + " " : "") + "Concept2: " + r.url;
+  updateWoLive(); syncLabelField();
+  const found = [r.dist ? r.dist.toLocaleString("it-IT") + " m" : null, r.time ? fmt(r.time) : null, r.spm ? r.spm + " colpi" : null, r.hr ? "FC " + r.hr : null].filter(Boolean).join(" · ");
+  $("c2Res").textContent = "Inseriti: " + found + ". Controlla e completa (FC dopo 3') prima di salvare." + more;
+}
+$("c2Btn").addEventListener("click", c2Import);
+
+/* ---------- B2 · ripristina i miei dati dal foglio ---------- */
+async function restoreFromSheet(){
+  const me = myName(); if(!me){ toast("Scegli prima il tuo nome qui sopra"); return; }
+  if(!TEAM_URL || !navigator.onLine){ toast("Serve la connessione a internet"); return; }
+  $("restoreBtn").disabled = true; $("restoreRes").textContent = "Scarico i dati dal foglio…";
+  try{
+    await loadTeam(true); const td = teamCache && teamCache.data; if(!td || td.example) throw new Error("foglio");
+    const have = new Set(sessions.concat(workouts).map(r => r.id)), k = nameKey(me), now = new Date().toISOString(); let nt = 0, nw = 0;
+    td.tests.filter(t => nameKey(t.athlete) === k).forEach(t => { const ids = t.ids && t.ids.length ? t.ids : [t.id]; if(ids.some(i => have.has(i))) return;
+      const rec = { kind:"test", id:t.id, date:t.date, label:t.label || ("Test " + shortDate(t.date)), updatedAt:now, sentAt:now }; ["t3000","t500"].concat(FIELDS).forEach(f => { if(t[f] != null) rec[f] = t[f]; }); if(t.note) rec.note = t.note;
+      sessions.push(rec); nt++; });
+    td.workouts.filter(w => nameKey(w.athlete) === k).forEach(w => { const ids = w.ids && w.ids.length ? w.ids : [w.id]; if(ids.some(i => have.has(i))) return;
+      const o = w.refLabel ? progOptions().find(x => x.label === w.refLabel) : null;
+      workouts.push({ kind:"workout", id:w.id, date:w.date, type:w.type || "Altro", label:w.label || "", ref:o ? o.v : "", refLabel:w.refLabel || "", time:w.time ?? null, dist:w.dist ?? null, spm:w.spm ?? null, hrEnd:w.hrEnd ?? null, hrRec:w.hrRec ?? null, note:w.note || "", updatedAt:now, sentAt:now }); nw++; });
+    lsSave(); renderAll();
+    $("restoreRes").textContent = nt + nw ? `Ripristinati ${nt} test e ${nw} allenamenti.` : "Niente da ripristinare: sul telefono ci sono già tutti i tuoi dati del foglio.";
+  }catch(e){ $("restoreRes").textContent = "Ripristino non riuscito: controlla la connessione e riprova."; }
+  finally{ $("restoreBtn").disabled = false; }
+}
+$("restoreBtn").addEventListener("click", restoreFromSheet);
+
+/* ---------- C4 · tracce delle uscite condivise con la squadra (Drive, tramite lo script Servizi) ---------- */
+window.__trkCache = window.__trkCache || {};
+let trkRemote = null;
+async function syncTracks(){
+  if(!HELP_URL || !navigator.onLine) return; const all = loadTracks(); let ch = false;
+  for(const [id, t] of Object.entries(all)){ if(t.sent) continue;
+    try{ const r = await fetch(HELP_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ codice:TEAM_CODE, azione:"trk", id, dati:{ athlete: myName(), track:t.track, splits:t.splits, hrAvg:t.hrAvg } }) });
+      const j = await r.json(); if(j.ok){ t.sent = true; ch = true; } }catch(e){ break; } }
+  if(ch) try{ localStorage.setItem(TRK_KEY(), JSON.stringify(Object.assign(loadTracks(), Object.fromEntries(Object.entries(all).filter(([,t]) => t.sent))))); }catch(e){}
+}
+async function trkRemoteList(){ if(!HELP_URL || !navigator.onLine) return new Set(); if(trkRemote) return trkRemote;
+  try{ const j = await (await fetch(HELP_URL + "?codice=" + encodeURIComponent(TEAM_CODE) + "&azione=trklist")).json(); trkRemote = new Set(j.ok ? j.ids : []); }catch(e){ trkRemote = new Set(); }
+  return trkRemote; }
+async function trkFetch(id){ if(window.__trkCache[id]) return window.__trkCache[id]; const loc = loadTracks()[id]; if(loc) return loc;
+  const j = await (await fetch(HELP_URL + "?codice=" + encodeURIComponent(TEAM_CODE) + "&azione=trk&id=" + encodeURIComponent(id))).json();
+  if(!j.ok) throw new Error(j.errore); window.__trkCache[id] = j.dati; return j.dati; }
+function trkDeleteRemote(id){ if(!HELP_URL || !navigator.onLine) return;
+  fetch(HELP_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({ codice:TEAM_CODE, azione:"trkdel", id }) }).catch(()=>{}); if(trkRemote) trkRemote.delete(id); }
+// in Squadra, nella scheda di un atleta: pulsante "Mappa e grafici" sulle uscite che hanno la traccia
+async function markTeamTracks(){
+  const ids = new Set(Object.keys(loadTracks())); (await trkRemoteList()).forEach(i => ids.add(i));
+  document.querySelectorAll("#v-team [data-wid]").forEach(row => { if(row.querySelector(".trk-open")) return; const id = row.dataset.wid.split(",").find(i => ids.has(i)); if(!id) return;
+    row.insertAdjacentHTML("beforeend", `<button type="button" class="btn small ghost trk-open" data-trkopen="${esc(id)}">Mappa e grafici ›</button>`); });
+}
+document.addEventListener("click", async e => { const b = e.target.closest("[data-trkopen]"); if(!b) return; const id = b.dataset.trkopen, row = b.closest("[data-wid]");
+  const old = row.querySelector(".trk-remote"); if(old){ old.remove(); b.textContent = "Mappa e grafici ›"; return; }
+  b.textContent = "Carico…";
+  try{ const t = await trkFetch(id); window.__trkCache[id] = t; const w = JSON.parse(row.dataset.w);
+    row.insertAdjacentHTML("beforeend", `<div class="trk-remote">${trkHTMLFrom(w, t)}</div>`); b.textContent = "Chiudi mappa"; initTrackMaps(); }
+  catch(err){ b.textContent = "Mappa non disponibile"; } });
+
+/* ---------- D1 · guida rapida ---------- */
+const INTRO = [
+  { t:"Benvenuto in Master Ichnusa", h:`<p>L'app della squadra master per <b>test</b>, <b>allenamenti</b> e <b>programma</b> di Carlo. I dati arrivano da soli nel foglio della squadra.</p><p><b>Installala</b> per averla come un'app:</p><ol><li><b>iPhone</b>: apri il sito in Safari → tasto Condividi → <b>Aggiungi alla schermata Home</b></li><li><b>Android</b>: in Chrome → menu ⋮ → <b>Installa app</b></li></ol>` },
+  { t:"1 · Il tuo nome", h:`<p>Vai su <b>Profilo</b> e scegli il tuo nome dall'elenco. Inserisci anche l'anno di nascita: serve per la frequenza cardiaca di lavoro.</p><p>Se cambi telefono, in Profilo c'è <b>Ripristina i miei dati dal foglio</b>.</p>` },
+  { t:"2 · Registrare", h:`<ol><li><b>Nuovo → Test</b>: i test (3000 m, 500 m, corpo libero). Il test si riconosce dalla data.</li><li><b>Nuovo → Allenamento</b>: tempo, metri, colpi, FC a fine lavoro e dopo 3'. Puoi anche <b>incollare il link di ErgData</b>.</li><li><b>Uscita in barca dal vivo</b>: passo, colpi e distanza in tempo reale, poi mappa e grafici.</li><li><b>Timer a intervalli</b>: tabata e ripetute con i bip.</li></ol>` },
+  { t:"3 · Programma e squadra", h:`<p><b>Programma</b>: gli allenamenti di Carlo settimana per settimana, con il pulsante <b>Registra</b>.</p><p><b>Squadra</b>: i dati di tutti in ordine alfabetico, i test per data e le uscite con la mappa.</p><p>Tocca il pulsante tondo a destra di ogni voce per aprirla o chiuderla.</p>` }
+];
+let introI = 0;
+function introShow(i){ introI = i; const s = INTRO[i]; $("introBody").innerHTML = `<h3 id="introT">${s.t}</h3>${s.h}`;
+  $("introDots").innerHTML = INTRO.map((_,k) => `<i class="${k===i?"on":""}"></i>`).join(""); $("introNext").textContent = i === INTRO.length-1 ? "Inizia" : "Avanti ›"; $("intro").hidden = false; }
+function introClose(){ $("intro").hidden = true; try{ localStorage.setItem(LS+".intro","1"); }catch(e){} }
+$("introNext").addEventListener("click", () => introI < INTRO.length-1 ? introShow(introI+1) : introClose());
+$("introSkip").addEventListener("click", introClose);
+$("introOpen").addEventListener("click", () => introShow(0));
+setTimeout(() => { let seen = false; try{ seen = localStorage.getItem(LS+".intro") === "1"; }catch(e){} if(!seen && !myName()) introShow(0); }, 600);
+
+
 /* avvio */
 resetForm(); resetWoForm();
 let tab = "test"; try{ tab = localStorage.getItem(LS+".tab") || "test"; }catch(e){}
