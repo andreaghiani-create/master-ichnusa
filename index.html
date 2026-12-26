@@ -348,6 +348,19 @@ details.day>summary{align-items:center}
 /* v2.8.3: il pulsante Fine non deve far scorrere la pagina al tocco (su iPhone annullava la pressione) */
 .live .ctl .btn{touch-action:none;-webkit-touch-callout:none}
 .live .btn.stop[data-confirm="1"]{background:#FFFFFF;color:#B00020;outline:4px solid #FF5A5A}
+/* v2.9: mappa e grafici delle uscite */
+.trk{margin-top:12px;border-top:1.5px solid var(--line);padding-top:10px}
+.trk h4{margin:8px 0 6px;font:600 16px var(--display);text-transform:uppercase;color:var(--accent)}
+.trk-map{position:relative;z-index:0;isolation:isolate;height:220px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center}
+.trk-map .trk-svg{width:100%;height:100%}
+.trk-ch{margin:6px 0 10px}
+.trk-ch figcaption{font:700 12px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+.trk-ch svg{width:100%;height:auto;display:block}
+.trk-tab{width:100%;border-collapse:collapse;font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.trk-tab th,.trk-tab td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}
+.trk-tab th{font:700 11px var(--body);text-transform:uppercase;color:var(--muted)}
+.trk-tab td:first-child,.trk-tab th:first-child{text-align:left}
+.trk-badge{display:inline-block;font:700 10px var(--body);text-transform:uppercase;letter-spacing:.04em;background:var(--gold);color:#1A1442;border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -546,7 +559,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.8.3 · 26 dicembre 2026";
+const APP_VERSION = "2.9 · 26 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -576,7 +589,7 @@ const fmtDate = d => d ? new Date(d+"T12:00:00").toLocaleDateString("it-IT",{day
 function lsLoad(){ try{ const o = JSON.parse(localStorage.getItem(LS)||"{}"); sessions = o.sessions||[]; profile = o.profile||{}; workouts = o.workouts||[]; others = o.others||[]; delq = o.delq||[]; }catch(e){} }
 function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify({sessions, profile, workouts, others, delq})); return true; }catch(e){ return false; } }
 async function saveWorkout(rec){ const i = workouts.findIndex(x=>x.id===rec.id); if(i>=0){ rec.sentAt = workouts[i].sentAt; workouts[i]=rec; } else workouts.push(rec); if(!lsSave()) throw {code:"storage"}; renderAll(); syncAll(); }
-async function deleteWorkout(id){ queueDelete("workout", workouts.find(x=>x.id===id)); workouts = workouts.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
+async function deleteWorkout(id){ delTrack(id); queueDelete("workout", workouts.find(x=>x.id===id)); workouts = workouts.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
 async function saveSession(rec){ const i = sessions.findIndex(x=>x.id===rec.id); if(i>=0){ rec.sentAt = sessions[i].sentAt; sessions[i]=rec; } else sessions.push(rec); if(!lsSave()) throw {code:"storage"}; renderAll(); syncAll(); }
 async function deleteSession(id){ queueDelete("test", sessions.find(x=>x.id===id)); sessions = sessions.filter(x=>x.id!==id); lsSave(); renderAll(); syncAll(); }
 async function saveProfile(p){
@@ -759,6 +772,7 @@ function lvTick(){
     LV.spm = r ? [...LV.spmHist].sort((a,b)=>a-b)[Math.floor(LV.spmHist.length/2)] : null;
     if(LV.spm){ LV.strokes += LV.spm/60; LV.splitStrokes += LV.spm/60; LV.spmS++; LV.splitSpmS++; }
     LV.raw.spm.push([Math.round(ms/1000), LV.spm ? +LV.spm.toFixed(1) : null, LV.hr]);
+    if(Math.round(ms/1000) % 5 === 0 && LV.last) LV.track.push([Math.round(ms/1000), +LV.last.lat.toFixed(5), +LV.last.lon.toFixed(5), Math.round(LV.dist), +v.toFixed(2), LV.spm ? Math.round(LV.spm) : null, LV.hr || null]);
   }
   $("lvSpm").textContent = LV.spm ? Math.round(LV.spm) : "–";
   $("lvAvgSpm").textContent = LV.spmS > 20 ? Math.round(LV.strokes/(LV.spmS/60)) : "–";
@@ -766,7 +780,7 @@ function lvTick(){
   else { const s = LV.splits[LV.splits.length-1]; $("lvLast").textContent = s ? fmtPace(s.sec) : "–"; }
   if(LV.on && Math.round(ms/1000) % 5 === 0) lvSave();
 }
-function lvSave(){ try{ localStorage.setItem(LS+".live", JSON.stringify({ when: LV.startWall, ms: lvMs(), dist: LV.dist, strokes: LV.strokes, spmS: LV.spmS, splits: LV.splits, hrAll: LV.hrAll.slice(-1), hrLast: LV.hr, done:false })); }catch(e){} }
+function lvSave(){ try{ localStorage.setItem(LS+".live", JSON.stringify({ when: LV.startWall, ms: lvMs(), dist: LV.dist, strokes: LV.strokes, spmS: LV.spmS, splits: LV.splits, hrAll: LV.hrAll.slice(-1), hrLast: LV.hr, track: LV.track, done:false })); }catch(e){} }
 
 /* --- comandi --- */
 function lvCtl(){
@@ -783,7 +797,7 @@ async function lvStart(){
   if(typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
     try{ const r = await DeviceMotionEvent.requestPermission(); if(r !== "granted") $("lvMsg").textContent = "Senza il permesso Movimento non posso contare i colpi."; }catch(e){}
   }
-  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[]} });
+  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[]}, track:[] });
   if(LV.last) LV.last.t = Date.now();
   window.addEventListener("devicemotion", lvOnMotion); lvWake(); lvCtl(); lvSave();
 }
@@ -794,7 +808,8 @@ function lvStop(){
   const ms = LV.accMs, rest = LV.dist - (LV.nextSplit - 500);
   if(rest > 50){ const secs = (ms - LV.splitStartMs)/1000; LV.splits.push({ n: LV.splits.length+1, sec: secs, part: Math.round(rest), spm: LV.splitSpmS > 5 ? LV.splitStrokes/(LV.splitSpmS/60) : null, hr: LV.splitHr.length ? Math.round(LV.splitHr.reduce((a,b)=>a+b,0)/LV.splitHr.length) : null }); }
   const res = { date: new Date(LV.startWall).toISOString().slice(0,10), sec: ms/1000, dist: Math.round(LV.dist), spm: LV.spmS > 20 ? Math.round(LV.strokes/(LV.spmS/60)) : null,
-    hrEnd: LV.hr || null, hrAvg: LV.hrAll.length ? Math.round(LV.hrAll.reduce((a,b)=>a+b,0)/LV.hrAll.length) : null, splits: LV.splits, raw: LV.raw };
+    hrEnd: LV.hr || null, hrAvg: LV.hrAll.length ? Math.round(LV.hrAll.reduce((a,b)=>a+b,0)/LV.hrAll.length) : null, splits: LV.splits, raw: LV.raw,
+    track: LV.last ? LV.track.concat([[Math.round(ms/1000), +LV.last.lat.toFixed(5), +LV.last.lon.toFixed(5), Math.round(LV.dist), null, null, LV.hr || null]]) : LV.track };
   try{ localStorage.setItem(LS+".live", JSON.stringify(Object.assign({}, res, { raw: undefined, done:true }))); }catch(e){}
   lvShowSummary(res);
 }
@@ -821,6 +836,7 @@ function lvUse(){
   $("wTime").value = fmt(r.sec); $("wDist").value = r.dist || ""; $("wSpm").value = r.spm || ""; $("wHrEnd").value = r.hrEnd || "";
   const sp = r.splits.map(x => `${x.part ? "ultimi " + x.part + " m" : x.n*500} ${fmt(x.sec)}${x.spm ? " (" + Math.round(x.spm) + ")" : ""}`).join(" · ");
   $("wNote").value = "Registrata dal vivo." + (sp ? " Parziali 500 m (colpi): " + sp + "." : "") + (r.hrAvg ? " FC media " + r.hrAvg + "." : "");
+  lvPendingTrack = { track: r.track || [], splits: r.splits || [], hrAvg: r.hrAvg || null };
   updateWoLive(); lvClose(); showView("test"); setTimeout(() => $("wHrRec").focus(), 300);
   toast("Dati inseriti: aggiungi la FC dopo 3' e salva");
 }
@@ -845,7 +861,7 @@ function lvClose(){
 $("live").addEventListener("click", e => { const b = e.target.closest("[data-lv]"); if(!b) return; const a = b.dataset.lv;
   if(a === "start") lvStart(); else if(a === "pause") lvPause(); else if(a === "resume") lvResume(); else if(a === "close") lvClose();
   else if(a === "hr") lvConnectHr();
-  else if(a === "recover"){ let sv = null; try{ sv = JSON.parse(localStorage.getItem(LS+".live")); }catch(err){} if(sv) lvShowSummary({ date: new Date(sv.when).toISOString().slice(0,10), sec: sv.ms/1000, dist: Math.round(sv.dist), spm: sv.spmS > 20 ? Math.round(sv.strokes/(sv.spmS/60)) : null, hrEnd: sv.hrLast || null, hrAvg: null, splits: sv.splits || [], raw: {gps:[],spm:[]} }); } else if(a === "use") lvUse(); else if(a === "export") lvExport();
+  else if(a === "recover"){ let sv = null; try{ sv = JSON.parse(localStorage.getItem(LS+".live")); }catch(err){} if(sv) lvShowSummary({ date: new Date(sv.when).toISOString().slice(0,10), sec: sv.ms/1000, dist: Math.round(sv.dist), spm: sv.spmS > 20 ? Math.round(sv.strokes/(sv.spmS/60)) : null, hrEnd: sv.hrLast || null, hrAvg: null, splits: sv.splits || [], raw: {gps:[],spm:[]}, track: sv.track || [] }); } else if(a === "use") lvUse(); else if(a === "export") lvExport();
   else if(a === "discard"){ if(confirmDiscard()) { LV.result = null; try{ localStorage.removeItem(LS+".live"); }catch(err){} lvClose(); } } });
 let lvDiscardArmed = 0;
 function confirmDiscard(){ if(Date.now() - lvDiscardArmed < 4000) return true; lvDiscardArmed = Date.now(); toast("Tocca di nuovo Scarta per eliminare l'uscita"); return false; }
@@ -863,6 +879,94 @@ $("live").addEventListener("click", e => { const b = e.target.closest('[data-lv=
   lvStopArmed = Date.now(); b.dataset.confirm = "1"; b.innerHTML = '<span class="fill"></span>Sì, termina';
   setTimeout(() => { if(LV.on && b.isConnected && Date.now() - lvStopArmed >= 3900){ b.dataset.confirm = ""; b.innerHTML = '<span class="fill"></span>■ Fine'; } }, 4000); });
 $("liveOpen").addEventListener("click", lvOpen);
+
+/* ---------- uscite registrate dal vivo: traccia, grafici e parziali salvati sul telefono ---------- */
+var lvPendingTrack = null;
+const TRK_KEY = () => LS + ".tracks";
+function loadTracks(){ try{ return JSON.parse(localStorage.getItem(TRK_KEY()) || "{}"); }catch(e){ return {}; } }
+function saveTrack(id, t){ const all = loadTracks(); all[id] = t; try{ localStorage.setItem(TRK_KEY(), JSON.stringify(all)); return true; }catch(e){ return false; } }
+function delTrack(id){ const all = loadTracks(); if(all[id]){ delete all[id]; try{ localStorage.setItem(TRK_KEY(), JSON.stringify(all)); }catch(e){} } }
+// grafico a linea in SVG: x = km, y = valore; invert = più in alto è meglio (passo)
+function trkChart(pts, o){
+  let P = pts.filter(p => p.y != null && isFinite(p.y)); if(P.length < 3) return "";
+  // via i valori anomali (partenza, soste, letture sbagliate): restano quelli vicini alla mediana
+  if(o.band){ const sorted = P.map(p=>p.y).sort((a,b)=>a-b), med = sorted[Math.floor(sorted.length/2)]; P = P.filter(p => p.y >= med - o.band[0] && p.y <= med + o.band[1]); if(P.length < 3) return ""; }
+  const W = 320, H = 120, L = 40, R = 8, T = 10, B = 20, xs = P.map(p=>p.x), ys = P.map(p=>p.y);
+  let y0 = Math.min(...ys), y1 = Math.max(...ys); if(o.lo != null) y0 = Math.max(y0, o.lo); if(o.hi != null) y1 = Math.min(y1, o.hi);
+  if(y1 - y0 < (o.minSpan || 1)){ const m = (y0+y1)/2, h = (o.minSpan || 1)/2; y0 = m-h; y1 = m+h; }
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) || 1;
+  const X = x => L + (x - x0)/(x1 - x0 || 1)*(W-L-R), Y = y => { const f = (Math.min(y1, Math.max(y0, y)) - y0)/(y1 - y0); return o.invert ? T + f*(H-T-B) : H-B - f*(H-T-B); };
+  let d = "", gap = true; P.forEach((p,i) => { const g = i && (p.x - P[i-1].x) > 0.25; d += (gap || g ? "M" : "L") + X(p.x).toFixed(1) + " " + Y(p.y).toFixed(1); gap = false; });
+  const avg = o.avg != null ? `<line x1="${L}" x2="${W-R}" y1="${Y(o.avg).toFixed(1)}" y2="${Y(o.avg).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/><text x="${W-R}" y="${(Y(o.avg)-3).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--muted)">media ${o.fmt(o.avg)}</text>` : "";
+  const top = o.invert ? y0 : y1, bot = o.invert ? y1 : y0;
+  return `<figure class="trk-ch"><figcaption>${o.label}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">
+    <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>
+    <text x="${L-4}" y="${T+8}" text-anchor="end" font-size="10" fill="var(--muted)">${o.fmt(top)}</text>
+    <text x="${L-4}" y="${H-B}" text-anchor="end" font-size="10" fill="var(--muted)">${o.fmt(bot)}</text>
+    <text x="${L}" y="${H-5}" font-size="10" fill="var(--muted)">0 km</text><text x="${W-R}" y="${H-5}" text-anchor="end" font-size="10" fill="var(--muted)">${x1.toFixed(1).replace(".",",")} km</text>
+    ${avg}<path d="${d}" fill="none" stroke="${o.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></figure>`;
+}
+// percorso disegnato senza mappa (si vede anche senza internet)
+function trkSvgPath(tr){
+  const P = tr.filter(p => p[1] != null); if(P.length < 2) return "";
+  const lat0 = P[0][1], k = Math.cos(lat0*Math.PI/180);
+  const xs = P.map(p => p[2]*k), ys = P.map(p => p[1]); const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const s = Math.max(maxx-minx, maxy-miny) || 1e-5, W = 320, H = 200, pad = 12, sc = Math.min((W-2*pad)/((maxx-minx)||s), (H-2*pad)/((maxy-miny)||s));
+  const X = x => pad + (x-minx)*sc + ((W-2*pad) - (maxx-minx)*sc)/2, Y = y => H - pad - (y-miny)*sc - ((H-2*pad) - (maxy-miny)*sc)/2;
+  const d = P.map((p,i) => (i?"L":"M") + X(p[2]*k).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+  const a = P[0], z = P[P.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" class="trk-svg" aria-label="Percorso"><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(a[2]*k)}" cy="${Y(a[1])}" r="6" fill="#3DDC84" stroke="#fff" stroke-width="2"/><circle cx="${X(z[2]*k)}" cy="${Y(z[1])}" r="6" fill="#FF5A5A" stroke="#fff" stroke-width="2"/></svg>`;
+}
+function trkHTML(w){
+  const t = loadTracks()[w.id]; if(!t || !t.track || t.track.length < 2) return "";
+  const tr = t.track, km = p => p[3]/1000;
+  const pace = tr.map(p => ({ x: km(p), y: p[4] > 0.8 ? 500/p[4] : null }));
+  const spm = tr.map(p => ({ x: km(p), y: p[5] }));
+  const hr = tr.map(p => ({ x: km(p), y: p[6] }));
+  const avgPace = w.time && w.dist ? w.time/w.dist*500 : null;
+  const spmVals = tr.map(p => p[5]).filter(Boolean), avgSpm = spmVals.length ? spmVals.reduce((a,b)=>a+b,0)/spmVals.length : null;
+  const hrVals = tr.map(p => p[6]).filter(Boolean), avgHr = hrVals.length ? hrVals.reduce((a,b)=>a+b,0)/hrVals.length : null;
+  const fp = s => { const m = Math.floor(s/60), x = Math.round(s - m*60); return x === 60 ? (m+1)+":00" : m+":"+String(x).padStart(2,"0"); };
+  const sp = t.splits || [];
+  return `<div class="trk">
+    <h4>Percorso</h4><div class="trk-map" data-map="${w.id}">${trkSvgPath(tr)}</div>
+    <p class="hint" style="margin:4px 0 10px"><span style="color:#3DDC84">●</span> partenza · <span style="color:#FF5A5A">●</span> arrivo${navigator.onLine ? "" : " · mappa di sfondo visibile con internet"}</p>
+    ${trkChart(pace, { label:"Passo /500 (più in alto = più veloce)", invert:true, band:[30,60], lo:70, hi:300, minSpan:10, fmt: fp, avg: avgPace, color:"var(--accent)" })}
+    ${trkChart(spm, { label:"Colpi al minuto", band:[8,10], lo:10, hi:60, minSpan:4, fmt: v => Math.round(v), avg: avgSpm, color:"#E08A00" })}
+    ${hrVals.length > 2 ? trkChart(hr, { label:"Frequenza cardiaca", lo:60, hi:220, minSpan:10, fmt: v => Math.round(v), avg: avgHr, color:"#D33" }) : ""}
+    ${sp.length ? `<h4>Parziali</h4><table class="trk-tab"><tr><th>Tratto</th><th>Tempo</th><th>Colpi</th>${sp.some(x=>x.hr)?"<th>FC</th>":""}</tr>${sp.map(x => `<tr><td>${x.part ? "ultimi " + x.part + " m" : (x.n*500).toLocaleString("it-IT") + " m"}</td><td>${fmt(x.sec)}</td><td>${x.spm ? Math.round(x.spm) : "–"}</td>${sp.some(y=>y.hr)?`<td>${x.hr || "–"}</td>`:""}</tr>`).join("")}</table>` : ""}
+  </div>`;
+}
+// mappa vera (OpenStreetMap) caricata solo quando si apre l'uscita e c'è internet
+let leafletP = null;
+function loadLeaflet(){
+  if(window.L && window.L.map) return Promise.resolve(window.L);
+  if(leafletP) return leafletP;
+  leafletP = new Promise((res, rej) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; s.onload = () => res(window.L); s.onerror = () => { leafletP = null; rej(); }; document.head.appendChild(s);
+    setTimeout(() => { if(!(window.L && window.L.map)){ leafletP = null; rej(); } }, 12000);
+  });
+  return leafletP;
+}
+function initTrackMaps(){
+  document.querySelectorAll("details.fold[open] .trk-map[data-map]:not([data-done])").forEach(el => {
+    const t = loadTracks()[el.dataset.map]; if(!t || !navigator.onLine) return;
+    loadLeaflet().then(L => {
+      if(!el.isConnected || el.dataset.done) return; el.dataset.done = "1";
+      const pts = t.track.filter(p => p[1] != null).map(p => [p[1], p[2]]); if(pts.length < 2) return;
+      el.innerHTML = ""; el.classList.add("live-map");
+      const m = L.map(el, { zoomControl:true, attributionControl:true, scrollWheelZoom:false });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom:18, attribution:"© OpenStreetMap" }).addTo(m);
+      const line = L.polyline(pts, { color:"#2A1A69", weight:4 }).addTo(m);
+      L.circleMarker(pts[0], { radius:7, color:"#fff", weight:2, fillColor:"#3DDC84", fillOpacity:1 }).addTo(m).bindTooltip("Partenza");
+      L.circleMarker(pts[pts.length-1], { radius:7, color:"#fff", weight:2, fillColor:"#FF5A5A", fillOpacity:1 }).addTo(m).bindTooltip("Arrivo");
+      let next = 500; t.track.forEach(p => { if(p[3] >= next && p[1] != null){ L.circleMarker([p[1],p[2]], { radius:4, color:"#EEE341", weight:2, fillColor:"#2A1A69", fillOpacity:1 }).addTo(m).bindTooltip((next/1000).toString().replace(".",",") + " km"); next += 500; } });
+      m.fitBounds(line.getBounds(), { padding:[16,16] });
+    }).catch(() => {});
+  });
+}
+document.addEventListener("toggle", e => { if(e.target instanceof HTMLDetailsElement && e.target.open) setTimeout(initTrackMaps, 50); }, true);
 
 /* ---------- tab ---------- */
 document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => showView(b.dataset.v)));
@@ -1076,7 +1180,7 @@ function suggestRef(){
   return cur.find(o => !done.has(o.v) && !done.has(o.label)) || null;
 }
 function resetWoForm(){
-  $("fw").reset(); editingWoId = null;
+  $("fw").reset(); editingWoId = null; lvPendingTrack = null;
   $("wDate").value = new Date().toISOString().slice(0,10);
   const sg = suggestRef(); fillRefSelect(sg ? sg.v : ""); if(sg) $("wType").value = sg.tipo; syncLabelField();
   clearWarn("fw");
@@ -1105,7 +1209,9 @@ $("fw").addEventListener("submit", async e => {
   if(!editingWoId){ const tw = findTwin(rec, ath); if(tw){ const m = mergeRec(tw.rec, rec, W_KEYS); if(ath){ m.athlete = ath; m.by = myName(); } Object.keys(rec).forEach(k => delete rec[k]); Object.assign(rec, m); merged = true; } }
   if(ath && !editingWoId){ rec.athlete = ath; rec.by = myName(); const i = others.findIndex(x => x.id === rec.id); if(i >= 0) others[i] = rec; else others.push(rec); if(!lsSave()){ toast("Memoria del browser non disponibile"); return; } toast((merged ? "Dati aggiunti all'allenamento di " : "Allenamento salvato per ") + ath); resetWoForm(); renderAll(); syncAll(); return; }
   $("wSave").disabled = true;
-  try{ await saveWorkout(rec); toast(merged ? "Dati aggiunti all'allenamento del " + fmtDate(rec.date) : editingWoId ? "Allenamento aggiornato" : "Allenamento salvato"); resetWoForm(); histMode = "wo"; renderHist(); showView("hist"); }
+  const attach = lvPendingTrack && !editingWoId && rec.type === "Barca" ? lvPendingTrack : null;
+  try{ await saveWorkout(rec); if(attach){ if(!saveTrack(rec.id, attach)) toast("Allenamento salvato, ma il telefono non ha spazio per la mappa"); lvPendingTrack = null; }
+    toast(merged ? "Dati aggiunti all'allenamento del " + fmtDate(rec.date) : editingWoId ? "Allenamento aggiornato" : "Allenamento salvato"); resetWoForm(); histMode = "wo"; renderHist(); showView("hist"); }
   catch(err){ toast(err && err.code==="storage" ? "Memoria del browser non disponibile: esci dalla navigazione privata" : "Salvataggio non riuscito, riprova"); }
   finally{ $("wSave").disabled = false; }
 });
@@ -1188,7 +1294,7 @@ function renderHist(){
   const seg = `<div class="seg three" id="histSeg"><button type="button" data-hm="test" aria-pressed="${histMode==="test"}">Test (${sessions.length})</button><button type="button" data-hm="wo" aria-pressed="${histMode==="wo"}">Allenam. (${workouts.length})</button><button type="button" data-hm="trend" aria-pressed="${histMode==="trend"}">Grafici</button></div>`;
   const remind = backupDue() ? `<div class="banner" style="margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px"><span>Ci sono dati non salvati in un backup. Esporta un CSV per non perderli se cambi telefono.</span><button class="btn small" data-act="backup">Backup</button></div>` : "";
   const share = shareBanner();
-  if(histMode === "wo"){ v.innerHTML = seg + share + remind + renderWoList(); return; }
+  if(histMode === "wo"){ v.innerHTML = seg + share + remind + renderWoList(); setTimeout(initTrackMaps, 50); return; }
   if(histMode === "trend"){ v.innerHTML = seg + trendHTML(); return; }
   const s = sorted().reverse();
   if(!s.length){ v.innerHTML = seg + `<div class="card empty"><b>Nessuna sessione</b>Le sessioni di test compariranno qui, la più recente in alto. Aggiungi la prima dalla scheda Nuovo.</div>`; return; }
@@ -1213,14 +1319,14 @@ function renderHist(){
   }).join("") + `</div>`;
 }
 function renderWoList(){
-  const list = sortedWo().reverse();
+  const list = sortedWo().reverse(); const trkIds = new Set(Object.keys(loadTracks()));
   if(!list.length) return `<div class="card empty"><b>Nessun allenamento</b>Registra il primo da Nuovo → Allenamento, oppure dal pulsante "Registra" sotto ogni allenamento nella scheda Programma.</div>`;
   return `<div class="flist">` + list.map((w,i) => {
     const sp = woSplit(w);
     const confirm = pendingDelete===w.id ? `<div class="confirm">Eliminare definitivamente questo allenamento?<div class="row"><button class="btn small danger" data-act="wdel-yes" data-id="${w.id}">Elimina</button><button class="btn small ghost" data-act="del-no">Annulla</button></div></div>` : "";
     const title = w.refLabel ? w.refLabel.split(" · ").slice(0,2).join(" · ") : (w.label || w.type || "Allenamento");
     const sub = [w.refLabel && w.refLabel.split(" · ").slice(2).join(" · "), w.refLabel ? w.label : ""].filter(Boolean).join(" — ");
-    return `<details class="fold" data-k="h${w.id}"${isOpen("h"+w.id, i===0 || pendingDelete===w.id)}><summary><span class="t">${esc(title)}<small>${fmtDate(w.date)} · ${esc(w.type||"")}${w.dist?" · "+w.dist.toLocaleString("it-IT")+" m":""}</small></span><span class="v"><small>passo</small>${sp?fmt(sp):"–"}</span></summary><div class="body">
+    return `<details class="fold" data-k="h${w.id}"${isOpen("h"+w.id, i===0 || pendingDelete===w.id)}><summary><span class="t">${esc(title)}${trkIds.has(w.id)?'<span class="trk-badge">mappa</span>':""}<small>${fmtDate(w.date)} · ${esc(w.type||"")}${w.dist?" · "+w.dist.toLocaleString("it-IT")+" m":""}</small></span><span class="v"><small>passo</small>${sp?fmt(sp):"–"}</span></summary><div class="body">
       ${sub ? `<p class="hint" style="margin:0 0 8px">${esc(sub)}</p>` : ""}
       <div class="metrics">
         <div class="m"><small>Tempo</small><b>${w.time ? fmt(w.time) : "–"}</b></div>
@@ -1230,6 +1336,7 @@ function renderWoList(){
         <div class="m" style="grid-column:1/-1"><small>FC fine → dopo 3'</small><b>${hrRec(w.hrEnd, w.hrRec)}</b></div>
       </div>
       ${w.note?`<p class="hint" style="margin:10px 0 0">${esc(w.note)}</p>`:""}
+      ${trkHTML(w)}
       ${shareStatus(w)}
       <div class="acts"><button class="btn small ghost" data-act="wedit" data-id="${w.id}">Modifica</button><button class="btn small ghost del" data-act="wdel" data-id="${w.id}">Elimina</button></div>
       ${confirm}
@@ -1680,6 +1787,7 @@ $("wipeYes").addEventListener("click", () => {
   try{ localStorage.removeItem(LS); localStorage.removeItem(LS+".backup"); }catch(e){}
   $("wipeConfirm").hidden = true; $("wipeBtn").hidden = false;
   $("pName").value = ""; fillNameSel(); $("pYear").value = ""; $("pSex").value = "";
+  try{ localStorage.removeItem(LS+".tracks"); localStorage.removeItem(LS+".live"); }catch(e){}
   resetForm(); resetWoForm(); renderAll(); toast("Dati cancellati");
 });
 /* avvio */
