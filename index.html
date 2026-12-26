@@ -344,6 +344,10 @@ details.day>summary{align-items:center}
   .live .ctl .btn.sec{font-size:18px}
   #lvSum .ctl .btn{min-height:64px;font-size:20px}
 }
+
+/* v2.8.3: il pulsante Fine non deve far scorrere la pagina al tocco (su iPhone annullava la pressione) */
+.live .ctl .btn{touch-action:none;-webkit-touch-callout:none}
+.live .btn.stop[data-confirm="1"]{background:#FFFFFF;color:#B00020;outline:4px solid #FF5A5A}
 </style>
 </head>
 <body>
@@ -542,7 +546,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "2.8.2 · 26 dicembre 2026";
+const APP_VERSION = "2.8.3 · 26 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -657,7 +661,7 @@ function lvGpsStatus(acc){ const el = $("lvGps"); const cls = acc == null ? "bad
   el.innerHTML = `<span class="dot ${cls}"></span>GPS ${acc == null ? "assente" : "±" + Math.round(acc) + " m"}`; }
 function lvOnFix(p){
   const c = p.coords, now = Date.now(); lvGpsStatus(c.accuracy);
-  if(/GPS in attesa|Posizione non autorizzata/.test($("lvMsg").textContent)) $("lvMsg").textContent = LV.on ? "Per finire tieni premuto ■ Fine per 1 secondo." : "GPS pronto: premi ▶ Avvia.";
+  if(/GPS in attesa|Posizione non autorizzata/.test($("lvMsg").textContent)) $("lvMsg").textContent = LV.on ? "Per finire: tieni premuto ■ Fine, oppure tocca ■ Fine e poi «Sì, termina»." : "GPS pronto: premi ▶ Avvia.";
   const fix = { lat:c.latitude, lon:c.longitude, acc:c.accuracy, sp: (c.speed != null && c.speed >= 0) ? c.speed : null, t: now };
   if(!LV.on || LV.paused){ LV.last = fix; return; }
   LV.raw.gps.push([now - LV.startWall, +fix.lat.toFixed(6), +fix.lon.toFixed(6), Math.round(fix.acc), fix.sp == null ? null : +fix.sp.toFixed(2)]);
@@ -773,7 +777,7 @@ function lvCtl(){
   else if(LV.paused) c.innerHTML = `<button type="button" class="btn go" data-lv="resume">▶ Riprendi</button><button type="button" class="btn stop" data-lv="stop"><span class="fill"></span>■ Fine</button>`;
   else c.innerHTML = `${bt}<button type="button" class="btn pause" data-lv="pause">❚❚ Pausa</button><button type="button" class="btn stop" data-lv="stop"><span class="fill"></span>■ Fine</button>`;
   $("lvState").innerHTML = !LV.on ? "Pronto" : LV.paused ? "In pausa" : `<span class="dot rec"></span><b>REC</b>`;
-  if(LV.on) $("lvMsg").textContent = "Per finire tieni premuto ■ Fine per 1 secondo.";
+  if(LV.on) $("lvMsg").textContent = "Per finire: tieni premuto ■ Fine, oppure tocca ■ Fine e poi «Sì, termina».";
 }
 async function lvStart(){
   if(typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
@@ -845,12 +849,19 @@ $("live").addEventListener("click", e => { const b = e.target.closest("[data-lv]
   else if(a === "discard"){ if(confirmDiscard()) { LV.result = null; try{ localStorage.removeItem(LS+".live"); }catch(err){} lvClose(); } } });
 let lvDiscardArmed = 0;
 function confirmDiscard(){ if(Date.now() - lvDiscardArmed < 4000) return true; lvDiscardArmed = Date.now(); toast("Tocca di nuovo Scarta per eliminare l'uscita"); return false; }
-// ■ Fine: tenere premuto 1 secondo (evita di fermare per sbaglio con uno spruzzo o un colpo)
-let lvHold = null;
-$("live").addEventListener("pointerdown", e => { const b = e.target.closest('[data-lv="stop"]'); if(!b) return; e.preventDefault();
-  const fill = b.querySelector(".fill"), t0 = Date.now();
-  lvHold = setInterval(() => { const p = Math.min(1, (Date.now()-t0)/1000); fill.style.width = (p*100) + "%"; if(p >= 1){ clearInterval(lvHold); lvHold = null; lvStop(); } }, 50); });
-["pointerup","pointerleave","pointercancel"].forEach(ev => $("live").addEventListener(ev, () => { if(lvHold){ clearInterval(lvHold); lvHold = null; document.querySelectorAll('#live [data-lv="stop"] .fill').forEach(f => f.style.width = "0"); } }));
+// ■ Fine: per evitare di fermare per sbaglio, si conferma in uno di due modi:
+//   - tenendo premuto 1 secondo (la barra si riempie), oppure
+//   - toccando Fine e poi "Sì, termina" entro 4 secondi
+let lvHold = null, lvStopArmed = 0;
+function lvHoldReset(){ if(lvHold){ clearInterval(lvHold); lvHold = null; } document.querySelectorAll('#live [data-lv="stop"] .fill').forEach(f => f.style.width = "0"); }
+$("live").addEventListener("pointerdown", e => { const b = e.target.closest('[data-lv="stop"]'); if(!b || !LV.on) return;
+  lvHoldReset(); const fill = b.querySelector(".fill"), t0 = Date.now();
+  lvHold = setInterval(() => { const p = Math.min(1, (Date.now()-t0)/1000); if(fill) fill.style.width = (p*100) + "%"; if(p >= 1){ lvHoldReset(); lvStop(); } }, 50); });
+["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { if(lvHold) lvHoldReset(); }));
+$("live").addEventListener("click", e => { const b = e.target.closest('[data-lv="stop"]'); if(!b || !LV.on) return;
+  if(b.dataset.confirm === "1" || Date.now() - lvStopArmed < 4000 && b.dataset.confirm === "1"){ lvStop(); return; }
+  lvStopArmed = Date.now(); b.dataset.confirm = "1"; b.innerHTML = '<span class="fill"></span>Sì, termina';
+  setTimeout(() => { if(LV.on && b.isConnected && Date.now() - lvStopArmed >= 3900){ b.dataset.confirm = ""; b.innerHTML = '<span class="fill"></span>■ Fine'; } }, 4000); });
 $("liveOpen").addEventListener("click", lvOpen);
 
 /* ---------- tab ---------- */
