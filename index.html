@@ -649,7 +649,7 @@ details.day>summary{align-items:center}
 (() => {
 const $ = id => document.getElementById(id);
 const LS = "registroTest.v1";
-const APP_VERSION = "3.0.2 · 27 dicembre 2026";
+const APP_VERSION = "3.1 · 31 dicembre 2026";
 let db = null, coll = null, uid = null, mode = "local";
 let workouts = [], editingWoId = null, newMode = "test", histMode = "test";
 let sessions = [], profile = {}, editingId = null, pendingDelete = null;
@@ -756,7 +756,7 @@ const R_EARTH = 6371000;
 // opzioni dell'uscita: finestra di media del passo (5 s = più reattivo, 10 s = più stabile) e pausa automatica
 const LVOPT = (() => { let o = {}; try{ o = JSON.parse(localStorage.getItem(LS+".lvopt") || "{}"); }catch(e){} return { win: o.win === 5 ? 5 : 10, auto: o.auto !== false }; })();
 function lvOptSave(){ try{ localStorage.setItem(LS+".lvopt", JSON.stringify(LVOPT)); }catch(e){} }
-const AP_STOP = 0.8, AP_GO = 1.2, AP_STOP_MS = 5000, AP_GO_MS = 3000;   // m/s e millisecondi
+const AP_STOP = 0.8, AP_GO = 1.2, AP_STOP_MS = 5000, AP_GO_MS = 2000, AP_GO_STROKE_V = 0.9;   // m/s e millisecondi
 function haversine(a, b){ const r = x => x*Math.PI/180; const dLat = r(b.lat-a.lat), dLon = r(b.lon-a.lon);
   const h = Math.sin(dLat/2)**2 + Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLon/2)**2; return 2*R_EARTH*Math.asin(Math.sqrt(h)); }
 const lvMs = () => LV.accMs + (LV.on && !LV.paused ? Date.now() - LV.resumeAt : 0);
@@ -772,7 +772,7 @@ function lvOnFix(p){
   const fix = { lat:c.latitude, lon:c.longitude, acc:c.accuracy, sp: (c.speed != null && c.speed >= 0) ? c.speed : null, t: now };
   if(c.accuracy <= 25){ const pr = LV.prevRaw; let vi = fix.sp;
     if(vi == null && pr && now > pr.t){ const dd = haversine(pr, fix), dts = (now - pr.t)/1000; vi = dd/dts < 8 ? dd/dts : null; }
-    if(vi != null){ LV.vNow = (LV.vNow || []).filter(x => now - x.t <= 8000); LV.vNow.push({ t: now, v: vi, lat: fix.lat, lon: fix.lon }); }
+    if(vi != null){ LV.vNow = (LV.vNow || []).filter(x => now - x.t <= 12000); LV.vNow.push({ t: now, v: vi, lat: fix.lat, lon: fix.lon }); }
     LV.prevRaw = fix; }
   if(!LV.on || LV.paused){ LV.last = fix; return; }
   LV.raw.gps.push([now - LV.startWall, +fix.lat.toFixed(6), +fix.lon.toFixed(6), Math.round(fix.acc), fix.sp == null ? null : +fix.sp.toFixed(2)]);
@@ -780,13 +780,16 @@ function lvOnFix(p){
   if(LV.last && LV.last.acc <= 35){
     const d = haversine(LV.last, fix), dt = (now - LV.last.t)/1000;
     const v = fix.sp != null ? fix.sp : (dt > 0 ? d/dt : 0);
-    if(dt > 0 && d/dt < 8 && v > 0.4){                             // scarta salti e il "tremolio" da fermo
+    // senza velocità Doppler: se lo spostamento è minore di metà dell'errore GPS non lo conto ancora (resta il punto di partenza, così da fermi non si accumulano metri)
+    if(fix.sp == null && d < 0.5*Math.max(fix.acc, LV.last.acc) && dt < 10){ return; }
+    const jitter = false;
+    if(dt > 0 && d/dt < 8 && v > 0.4 && !jitter){                  // scarta salti e il "tremolio" da fermo
       const before = LV.dist; LV.dist += d;
       while(LV.dist >= LV.nextSplit){                               // parziale ogni 500 m (tempo interpolato)
         const frac = (LV.nextSplit - before)/(LV.dist - before), atMs = lvMs() - (1-frac)*dt*1000;
         const secs = (atMs - LV.splitStartMs)/1000, mins = secs/60;
-        LV.splits.push({ n: LV.splits.length+1, sec: secs, spm: LV.splitSpmS > 5 ? LV.splitStrokes/(LV.splitSpmS/60) : null, hr: LV.splitHr.length ? Math.round(LV.splitHr.reduce((a,b)=>a+b,0)/LV.splitHr.length) : null });
-        LV.splitStartMs = atMs; LV.splitStrokes = 0; LV.splitSpmS = 0; LV.splitHr = []; LV.nextSplit += 500;
+        LV.splits.push({ n: LV.splits.length+1, sec: secs, spm: lvSplitSpm(mins), hr: LV.splitHr.length ? Math.round(LV.splitHr.reduce((a,b)=>a+b,0)/LV.splitHr.length) : null });
+        LV.splitStartMs = atMs; LV.splitStrokes = 0; LV.splitSpmS = 0; LV.splitN = 0; LV.splitHr = []; LV.nextSplit += 500;
       }
     }
     LV.speeds.push({ t: now, v: Math.max(0, v) });
@@ -797,11 +800,77 @@ function lvOnFix(p){
 function lvGpsErr(e){ lvGpsStatus(null); if(e.code === 1) $("lvMsg").textContent = "Posizione non autorizzata: consenti la posizione a Safari/Chrome per questa app."; else if(!LV.on) $("lvMsg").textContent = "GPS in attesa: resta all'aperto e attendi qualche secondo."; }
 
 /* --- colpi/min dall'accelerometro: periodo dominante (autocorrelazione) negli ultimi 10 s --- */
+// Rilevatore colpo per colpo (tempo reale). Ingresso: campioni grezzi devicemotion (t ms, acc senza gravità, acc con gravità).
+// 1) gravità stimata (media lenta) → solo componente orizzontale  2) ricampionamento 50 Hz  3) passa-basso 0,9 Hz
+// 4) asse della barca (PCA orizzontale, ogni 2") e verso: la palata è la "gobba" positiva, chiusa da una caduta brusca
+// 5) un picco per colpo, conferma online  6) colpi/min = 60 / media degli ultimi 2 intervalli
+function makeStrokeDetector(opt){
+  opt = Object.assign({ fs:50, lp:0.9, prom:0.35, minGap:1.2, maxGap:5 }, opt || {});
+  const fs = opt.fs, dt = 1000/fs;
+  // biquad Butterworth passa-basso
+  const bq = fc => { const w = Math.tan(Math.PI*fc/fs), w2 = w*w, n = 1/(1 + Math.SQRT2*w + w2);
+    return { b0:w2*n, b1:2*w2*n, b2:w2*n, a1:2*(w2-1)*n, a2:(1 - Math.SQRT2*w + w2)*n }; };
+  const mk = c => ({ c, x1:0, x2:0, y1:0, y2:0, f(x){ const c = this.c, y = c.b0*x + c.b1*this.x1 + c.b2*this.x2 - c.a1*this.y1 - c.a2*this.y2; this.x2 = this.x1; this.x1 = x; this.y2 = this.y1; this.y1 = y; return y; } });
+  const cLp = bq(opt.lp), c3 = bq(3);
+  const fLp = [mk(cLp), mk(cLp), mk(cLp)], f3 = [mk(c3), mk(c3), mk(c3)];
+  let g = null, last = null, tNext = null, n = 0;
+  const MW = 4*fs, mean = [0,0,0], mbuf = [];           // media mobile 4" (toglie la deriva)
+  const W = 10*fs, h3 = [];                               // ultimi 10" per l'asse
+  let u = null, pol = 0, sign = 1;
+  const sb = [];                                          // segnale proiettato (ultimi 10")
+  let cand = null, lastPk = null; const strokes = []; let count = 0;
+  function axisUpdate(){
+    if(h3.length < 4*fs) return;
+    const m = [0,0,0]; for(const v of h3){ m[0]+=v[0]; m[1]+=v[1]; m[2]+=v[2]; } m[0]/=h3.length; m[1]/=h3.length; m[2]/=h3.length;
+    const C = [[0,0,0],[0,0,0],[0,0,0]]; for(const v of h3){ const d = [v[0]-m[0], v[1]-m[1], v[2]-m[2]]; for(let a = 0; a < 3; a++) for(let b = 0; b < 3; b++) C[a][b] += d[a]*d[b]; }
+    let w = u ? u.slice() : [1,0.5,0.25]; for(let it = 0; it < 15; it++){ const z = [0,1,2].map(a => C[a][0]*w[0] + C[a][1]*w[1] + C[a][2]*w[2]); const L = Math.hypot(z[0],z[1],z[2]) || 1; w = z.map(x => x/L); }
+    if(u && w[0]*u[0] + w[1]*u[1] + w[2]*u[2] < 0) w = w.map(x => -x); u = w;
+    // verso: la derivata della palata ha asimmetria negativa (salita lenta, caduta brusca)
+    const p = h3.map(v => (v[0]-m[0])*u[0] + (v[1]-m[1])*u[1] + (v[2]-m[2])*u[2]); const d = []; for(let i = 1; i < p.length; i++) d.push(p[i]-p[i-1]);
+    const md = d.reduce((a,b)=>a+b,0)/d.length; let m2 = 0, m3 = 0; for(const x of d){ const e = x - md; m2 += e*e; m3 += e*e*e; } m2 /= d.length; m3 /= d.length;
+    const sk = m2 > 0 ? m3/Math.pow(m2,1.5) : 0; pol = pol*0.8 + (sk > 0 ? -1 : 1); sign = pol >= 0 ? 1 : -1;
+  }
+  function step(t, h){
+    n++;
+    const hl = h.map((x,k) => fLp[k].f(x)), hh = h.map((x,k) => f3[k].f(x));
+    mbuf.push(hl); for(let k = 0; k < 3; k++) mean[k] += hl[k]; if(mbuf.length > MW){ const o = mbuf.shift(); for(let k = 0; k < 3; k++) mean[k] -= o[k]; }
+    h3.push(hh); if(h3.length > W) h3.shift();
+    if(n % (2*fs) === 0) axisUpdate();
+    if(!u) return;
+    const L = mbuf.length, x = ((hl[0]-mean[0]/L)*u[0] + (hl[1]-mean[1]/L)*u[1] + (hl[2]-mean[2]/L)*u[2]) * sign;
+    sb.push(x); if(sb.length > W) sb.shift();
+    let amp = 0; for(const v of sb) if(Math.abs(v) > amp) amp = Math.abs(v); const th = opt.prom*amp*0.95;
+    // picco online: candidato = massimo locale; confermato quando il segnale scende di "th" sotto il candidato
+    if(!cand || x > cand.v){ if(!lastPk || (t - lastPk)/1000 >= opt.minGap || (cand && x > cand.v)) cand = { t, v:x, min:x }; }
+    if(cand){ if(x < cand.v - th && x < 0 + cand.v*0.5){ if(cand.v > th && (!lastPk || (cand.t - lastPk)/1000 >= opt.minGap)){ strokes.push(cand.t); count++; if(strokes.length > 50) strokes.shift(); lastPk = cand.t; } cand = null; } }
+  }
+  return {
+    push(t, acc, accG){
+      const a = acc && acc[0] != null && !Number.isNaN(acc[0]) ? acc : null; const G = accG && accG[0] != null && !Number.isNaN(accG[0]) ? accG : null; if(!a && !G) return;
+      if(G){ if(!g) g = G.slice(); else { const k = 0.01; for(let i = 0; i < 3; i++) g[i] += k*(G[i]-g[i]); } }
+      let v = a ? a.slice() : (G && g ? [G[0]-g[0], G[1]-g[1], G[2]-g[2]] : null); if(!v) return;
+      if(g){ const gl = Math.hypot(g[0],g[1],g[2]) || 1, gn = [g[0]/gl, g[1]/gl, g[2]/gl], dv = v[0]*gn[0] + v[1]*gn[1] + v[2]*gn[2]; v = [v[0]-dv*gn[0], v[1]-dv*gn[1], v[2]-dv*gn[2]]; }
+      if(!last){ last = { t, v }; tNext = t; return; }
+      while(tNext <= t){ const f = t > last.t ? (tNext - last.t)/(t - last.t) : 1; step(tNext, [0,1,2].map(k => last.v[k] + (v[k]-last.v[k])*f)); tNext += dt; }
+      last = { t, v };
+    },
+    spm(now){ const s = strokes; if(s.length < 2 || now - s[s.length-1] > 4000) return null;
+      const d1 = (s[s.length-1]-s[s.length-2])/1000, d2 = s.length >= 3 ? (s[s.length-2]-s[s.length-3])/1000 : NaN;
+      const ok = d => d >= opt.minGap && d <= opt.maxGap && !(Number.isNaN(d)); const ds = [d1,d2].filter(ok); return ds.length ? 60/(ds.reduce((a,b)=>a+b,0)/ds.length) : null; },
+    count(){ return count; }, strokes(){ return strokes.slice(); }, lastStroke(){ return lastPk; }
+  };
+}
+
+// i sensori restano attivi anche in pausa: alla ripartenza colpi e asse della barca sono già pronti
 function lvOnMotion(e){
-  if(!LV.on || LV.paused) return;
+  if(!LV.on) return;
   const a = e.acceleration && e.acceleration.x != null ? e.acceleration : e.accelerationIncludingGravity; if(!a || a.x == null) return;
   const t = Date.now(); LV.motion.push([t, a.x, a.y, a.z]);
   while(LV.motion.length && t - LV.motion[0][0] > 12000) LV.motion.shift();
+  if(LV.det){ const g = e.accelerationIncludingGravity;
+    LV.det.push(t, e.acceleration && e.acceleration.x != null ? [e.acceleration.x, e.acceleration.y, e.acceleration.z] : null, g && g.x != null ? [g.x, g.y, g.z] : null);
+    const c = LV.det.count(); if(c !== LV.detC){ LV.detC = c; const ts = LV.det.lastStroke(); LV.recentStrokes.push(ts); if(LV.recentStrokes.length > 8) LV.recentStrokes.shift();
+      if(!LV.paused){ LV.nStrokes++; LV.splitN++; } if(LV.raw.strokes) LV.raw.strokes.push(ts - LV.startWall); } }
 }
 function lvStrokeRate(){
   const M = LV.motion; if(M.length < 50) return null;
@@ -867,19 +936,27 @@ function lvTick(){
   $("lvAvg").textContent = LV.dist > 50 ? fmtPace(ms/1000/LV.dist*500) : "–";
   if(LV.on && !LV.paused){
     const r = lvStrokeRate(); if(r){ LV.spmHist.push(r); if(LV.spmHist.length > 3) LV.spmHist.shift(); }
-    LV.spm = r ? [...LV.spmHist].sort((a,b)=>a-b)[Math.floor(LV.spmHist.length/2)] : null;
+    const old = r ? [...LV.spmHist].sort((a,b)=>a-b)[Math.floor(LV.spmHist.length/2)] : null;
+    const ps = LV.det ? LV.det.spm(Date.now()) : null;            // colpo per colpo (tarato su un'uscita reale); se manca, media 10"
+    LV.spm = ps || old; LV.spmSrc = ps ? "colpo" : (old ? "media" : null);
     if(LV.spm){ LV.strokes += LV.spm/60; LV.splitStrokes += LV.spm/60; LV.spmS++; LV.splitSpmS++; }
     LV.raw.spm.push([Math.round(ms/1000), LV.spm ? +LV.spm.toFixed(1) : null, LV.hr]);
     if(Math.round(ms/1000) % 5 === 0 && LV.last) LV.track.push([Math.round(ms/1000), +LV.last.lat.toFixed(5), +LV.last.lon.toFixed(5), Math.round(LV.dist), +v.toFixed(2), LV.spm ? Math.round(LV.spm) : null, LV.hr || null]);
-  }
+  } else if(LV.on && LV.paused) LV.spm = null;
   $("lvSpm").textContent = LV.spm ? Math.round(LV.spm) : "–";
-  $("lvAvgSpm").textContent = LV.spmS > 20 ? Math.round(LV.strokes/(LV.spmS/60)) : "–";
+  $("lvAvgSpm").textContent = lvAvgSpm() || "–";
   if(LV.bt){ $("lvHrL").textContent = "FC bpm"; $("lvLast").textContent = LV.hr || "–"; }
   else { const s = LV.splits[LV.splits.length-1]; $("lvLast").textContent = s ? fmtPace(s.sec) : "–"; }
   if(LV.on && Math.round(ms/1000) % 5 === 0) lvSave();
   lvAutoPause();
 }
-// A4 · pausa automatica: barca ferma (< 0,8 m/s per 5") → pausa, il tempo da fermo non conta; riparte da sola sopra 1,2 m/s per 3"
+// colpi medi: colpi contati uno per uno sul tempo attivo; se il conteggio non è affidabile, la stima di prima
+function lvAvgSpm(){ const ms = lvMs(); if(LV.nStrokes >= 20 && ms > 60000){ const a = LV.nStrokes/(ms/60000), b = LV.spmS > 20 ? LV.strokes/(LV.spmS/60) : null;
+    if(!b || Math.abs(a - b) <= 3) return Math.round(a); return Math.round(b); }
+  return LV.spmS > 20 ? Math.round(LV.strokes/(LV.spmS/60)) : null; }
+function lvSplitSpm(mins){ const a = LV.splitN >= 5 && mins > 0 ? LV.splitN/mins : null, b = LV.splitSpmS > 5 ? LV.splitStrokes/(LV.splitSpmS/60) : null;
+  if(a && (!b || Math.abs(a - b) <= 3)) return a; return b || a; }
+// A4 · pausa automatica: barca ferma (< 0,8 m/s per 5") → pausa, il tempo da fermo non conta; riparte da sola ai primi 2 colpi (barca > 0,9 m/s) o sopra 1,2 m/s per 2"
 function lvAutoPause(){
   if(!LV.on || !LVOPT.auto) return; const now = Date.now(), buf = LV.vNow || [];
   if(!LV.paused){
@@ -890,12 +967,18 @@ function lvAutoPause(){
       lvCtl(); lvTick(); lvBeep(false);
     }
   } else if(LV.autoP){
+    // ripartenza: 2 colpi regolari con la barca già in movimento (> 0,9 m/s), oppure velocità > 1,2 m/s per 2"
+    const rs = (LV.recentStrokes || []).filter(x => now - x <= 6000), ivOk = rs.length >= 2 && rs.slice(1).every((x,i) => { const d = (x - rs[i])/1000; return d >= 1.2 && d <= 5; });
+    // velocità "vera" degli ultimi 3": spostamento netto (non risente del tremolio GPS) e, se c'è, velocità Doppler
+    const b3 = buf.filter(x => now - x.t <= 3500), vMove = b3.length >= 2 && b3[b3.length-1].t > b3[0].t ? haversine(b3[0], b3[b3.length-1])/((b3[b3.length-1].t - b3[0].t)/1000) : 0;
+    const byStroke = ivOk && vMove > AP_GO_STROKE_V && b3.every(x => x.v > 0.5);
     const rec = buf.filter(x => now - x.t <= AP_GO_MS);
-    if(rec.length >= 2 && now - rec[0].t >= AP_GO_MS - 1500 && rec.every(x => x.v > AP_GO)){
-      // la ripartenza è avvenuta qualche secondo fa: recupero tempo e metri dei secondi usati per riconoscerla
-      const i0 = buf.indexOf(rec[0]), base = i0 > 0 ? buf[i0-1] : rec[0]; let add = 0;
-      for(let k = Math.max(1, i0); k < buf.length; k++){ const d = haversine(buf[k-1], buf[k]); if(d < 40) add += d; }
-      lvResume(); LV.resumeAt = Math.max(base.t, now - 6000); LV.dist += add; LV.nextSplit = Math.max(LV.nextSplit, 500); lvBeep(true);
+    const bySpeed = rec.length >= 2 && now - rec[0].t >= AP_GO_MS - 1000 && rec.every(x => x.v > AP_GO);
+    if(byStroke || bySpeed){
+      // la ripartenza è avvenuta qualche secondo fa: recupero tempo e metri (dal primo colpo o dal primo istante veloce)
+      const from = byStroke ? Math.max(rs[0], now - 6000) : Math.max(rec[0].t - 1000, now - 6000);
+      let add = 0, prev = null; for(const x of buf){ if(x.t < from - 1000) { prev = x; continue; } if(prev){ const d = haversine(prev, x); if(d < 40) add += d; } prev = x; }
+      lvResume(); LV.resumeAt = from; LV.dist += add; if(byStroke){ const k = rs.filter(x => x >= from).length; LV.nStrokes += k; LV.splitN += k; } LV.nextSplit = Math.max(LV.nextSplit, 500); lvBeep(true);
     }
   }
 }
@@ -919,7 +1002,7 @@ async function lvStart(){
   if(typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
     try{ const r = await DeviceMotionEvent.requestPermission(); if(r !== "granted") $("lvMsg").textContent = "Senza il permesso Movimento non posso contare i colpi."; }catch(e){}
   }
-  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[]}, track:[], autoP:false, vNow:[] });
+  Object.assign(LV, { on:true, paused:false, startWall:Date.now(), accMs:0, resumeAt:Date.now(), dist:0, speeds:[], splits:[], nextSplit:500, splitStartMs:0, splitStrokes:0, splitSpmS:0, spmS:0, splitHr:[], strokes:0, spm:null, spmHist:[], motion:[], hrAll:[], raw:{gps:[],spm:[],strokes:[]}, track:[], autoP:false, vNow:[], det: makeStrokeDetector(), detC:0, nStrokes:0, splitN:0, recentStrokes:[], spmSrc:null });
   try{ TM.ac = TM.ac || new (window.AudioContext || window.webkitAudioContext)(); TM.ac.resume && TM.ac.resume(); }catch(e){}
   if(LV.last) LV.last.t = Date.now();
   window.addEventListener("devicemotion", lvOnMotion); lvWake(); lvCtl(); lvSave();
@@ -929,8 +1012,8 @@ function lvResume(){ LV.paused = false; LV.autoP = false; LV.resumeAt = Date.now
 function lvStop(){
   LV.accMs = lvMs(); LV.on = false; LV.paused = false; window.removeEventListener("devicemotion", lvOnMotion);
   const ms = LV.accMs, rest = LV.dist - (LV.nextSplit - 500);
-  if(rest > 50){ const secs = (ms - LV.splitStartMs)/1000; LV.splits.push({ n: LV.splits.length+1, sec: secs, part: Math.round(rest), spm: LV.splitSpmS > 5 ? LV.splitStrokes/(LV.splitSpmS/60) : null, hr: LV.splitHr.length ? Math.round(LV.splitHr.reduce((a,b)=>a+b,0)/LV.splitHr.length) : null }); }
-  const res = { date: new Date(LV.startWall).toISOString().slice(0,10), sec: ms/1000, dist: Math.round(LV.dist), spm: LV.spmS > 20 ? Math.round(LV.strokes/(LV.spmS/60)) : null,
+  if(rest > 50){ const secs = (ms - LV.splitStartMs)/1000; LV.splits.push({ n: LV.splits.length+1, sec: secs, part: Math.round(rest), spm: lvSplitSpm(secs/60), hr: LV.splitHr.length ? Math.round(LV.splitHr.reduce((a,b)=>a+b,0)/LV.splitHr.length) : null }); }
+  const res = { date: new Date(LV.startWall).toISOString().slice(0,10), sec: ms/1000, dist: Math.round(LV.dist), spm: lvAvgSpm(), colpi: LV.nStrokes || null,
     hrEnd: LV.hr || null, hrAvg: LV.hrAll.length ? Math.round(LV.hrAll.reduce((a,b)=>a+b,0)/LV.hrAll.length) : null, splits: LV.splits, raw: LV.raw,
     track: LV.last ? LV.track.concat([[Math.round(ms/1000), +LV.last.lat.toFixed(5), +LV.last.lon.toFixed(5), Math.round(LV.dist), null, null, LV.hr || null]]) : LV.track };
   try{ localStorage.setItem(LS+".live", JSON.stringify(Object.assign({}, res, { raw: undefined, done:true }))); }catch(e){}
